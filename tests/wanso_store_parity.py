@@ -300,7 +300,7 @@ def run():
                 CHECKS.append(label + ': home entry opens a full selected-store detail and back preserves search draft and scroll')
 
                 page.get_by_role('button', name='搜索', exact=True).click()
-                expect(page.locator('.ios-chat-reply:visible')).to_have_count(3, timeout=15000)
+                expect(page.locator('.ios-chat-reply:visible')).to_have_count(1, timeout=15000)
                 chat = page.locator('.ios-chat')
                 # A larger catalog may rank another branch first. Verify its identity,
                 # then compare that exact store again through the real Saved entry.

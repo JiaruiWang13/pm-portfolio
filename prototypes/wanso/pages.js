@@ -79,7 +79,7 @@ window.wansoPages = (() => {
   };
   function chooseScenario(prompt, state, route) {
     state.query = prompt;
-    window.wansoNative.setQuery(prompt);
+    window.wansoNative.startChat(prompt);
     route('generating', true);
   }
   function home(root, data, state, route, open) {

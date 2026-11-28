@@ -3,6 +3,7 @@
 window.wansoNative = (() => {
   const t = value => window.wansoI18n?.text(value) ?? value;
   let query = t('Muốn ăn phở gà thanh đạm, tổng tiền cả giao hàng không quá 80.000đ, gợi ý 5 quán.');
+  let demoConversation=true;
   const menuTranslations = {
     'Phở gà đùi': ['Chicken thigh pho', '鸡腿汤河粉', '鶏もも肉のフォー', '닭다리살 쌀국수'],
     'Phở trộn gà đùi': ['Mixed pho with chicken thigh', '鸡腿拌河粉', '鶏もも肉の和えフォー', '닭다리살 비빔 쌀국수'],
@@ -408,52 +409,50 @@ Vuốt ngang để xem lý do gợi ý từng quán; mở quán để xem thực
     }
     return message;
   }
-  const wantsNewRestaurants=prompt=>/换(?:一批|[五5]家|几家|些店)|再推荐|另外.{0,4}家|其他(?:店|餐厅)|doi.{0,8}quan|(?:goi y|tim).{0,20}khac|quan khac/.test(normalizeQuery(prompt));
-  function replyKind(prompt) {
-    const text=normalizeQuery(prompt);
-    if(wantsNewRestaurants(prompt))return 'discover';
-    if(/(?:哪家|这些|这几家|几家店|所有店).{0,16}(?:便宜|划算|排序|对比|比较)|按.{0,8}(?:价格|总价).{0,5}排|quan nao.{0,16}(?:re|tiet kiem)|xep hang|so sanh cac quan/.test(text))return 'ranking';
-    if(/平台|比价|优惠券|折扣|配送|费用|到手价|多少钱|两份|两人|2份|2人|grab|shopee|nen tang|giao hang|tong tien|chi phi|uu dai|ma giam|hai phan|2 phan/.test(text))return 'compare';
-    if(/(?:[1234一二两三四]|mot|hai|ba|bon)\s*(?:个人|人|份|nguoi\b|phan\b)/.test(text))return 'compare';
-    if(/(?:选|定|决定).{0,8}(?:一家|这家|那家|第|家店)|就这家|最合适|备注|少糖|少冰|不放香菜|chon.{0,20}(?:mot quan|quan nay|quan do)|chot|ghi chu|it duong|it da/.test(text))return 'decision';
-    return 'discover';
-  }
-  function referencedStore(prompt,stores) {
-    const text=normalizeQuery(prompt);
+  function restaurantReferences(prompt,stores) {
+    const text=normalizeQuery(prompt)
+      .replace(/第([一二三四五六七八九十]|\d+)(?=[、，,和及])/g,'第$1家')
+      .replace(/\b(va|voi) thu (mot|nhat|hai|ba|bon|nam|sau|bay|tam|chin|muoi|\d+)\b/g,'$1 quan thu $2');
     const matches=store=>text.includes(normalizeQuery(store.name.split(' · ')[0]))&&
       (text.includes(normalizeQuery(store.name))||text.includes(normalizeQuery(t(store.name))));
-    const named=stores.find(matches);
-    if(named)return named;
-    const ordinal=text.match(/第\s*([一二三四五12345])\s*家|quan\s*(?:thu\s*)?(mot|hai|ba|bon|nam|[1-5])\b/);
-    if(ordinal) {
-      const numbers={一:1,二:2,三:3,四:4,五:5,mot:1,hai:2,ba:3,bon:4,nam:5};
-      return stores[(numbers[ordinal[1]||ordinal[2]]||Number(ordinal[1]||ordinal[2]))-1];
+    const named=stores.filter(matches);
+    if(named.length)return {stores:named,invalid:false};
+    const ordinals=[...text.matchAll(/第\s*([一二三四五六七八九十]|\d+)\s*家|quan\s*(?:thu\s*)?(mot|nhat|hai|ba|bon|nam|sau|bay|tam|chin|muoi|\d+)\b(?!\s*(?:phan|suat|nguoi)\b)/g)];
+    if(ordinals.length) {
+      const numbers={一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10,mot:1,nhat:1,hai:2,ba:3,bon:4,nam:5,sau:6,bay:7,tam:8,chin:9,muoi:10};
+      const indexes=ordinals.map(match=>(numbers[match[1]||match[2]]||Number(match[1]||match[2]))-1);
+      return {stores:[...new Set(indexes)].map(index=>stores[index]).filter(Boolean),invalid:indexes.some(index=>!stores[index])};
     }
-    return catalogForLocation().find(matches);
+    const global=catalogForLocation().find(matches);
+    return {stores:global?[global]:[],invalid:false};
   }
   function contextualText(kind,stores,request) {
     const zh=window.wansoI18n?.chinese,c=criteria(request),store=stores[0];
+    const notes=window.wansoReplyCards.tasteNotes(request);
+    if(kind==='refine')return zh
+      ? `👌 已更新这次用餐要求\n按 ${c.quantity} 份、含配送预算 ${money(c.budget)} 继续考虑。${notes.length?'口味保留：'+notes.join('、')+'。':''}当前还没有选定某一家店，我会保留上面的候选，不替你跳到某个平台。\n\n接下来可以怎么选？\n告诉我“选第几家”，再比较那家店的两平台费用；或问“这些店哪家最便宜”，一起核算新的总价。`
+      : `👌 Đã cập nhật yêu cầu bữa ăn\nTiếp tục tính ${c.quantity} phần, ngân sách ${money(c.budget)} gồm giao hàng. ${notes.length?'Khẩu vị: '+notes.join(', ')+'. ':''}Bạn chưa chọn một quán cụ thể, nên mình giữ các quán phía trên và chưa chọn nền tảng thay bạn.\n\nBạn muốn chọn tiếp thế nào?\nNói “chọn quán thứ mấy” để so hai nền tảng cho đúng quán, hoặc hỏi “quán nào có tổng giá thấp nhất” để tính lại cả danh sách.`;
     if(!store)return replyText(request,stores);
+    if(kind==='platforms')return zh
+      ? `💰 逐家看，在哪个平台下单更省\n这 ${stores.length} 家都按 ${c.quantity} 份计算，分别对照 GrabFood 和 ShopeeFood 的适用优惠与配送费。每一行都是同一家店、同一道菜的比较；较便宜的平台可能因店铺和优惠门槛而不同。`
+      : `💰 Nên đặt mỗi quán trên nền tảng nào?\nTính ${c.quantity} phần cho từng quán trong ${stores.length} quán, đối chiếu ưu đãi và phí giao của GrabFood với ShopeeFood. Mỗi dòng so cùng quán, cùng món; nền tảng rẻ hơn có thể thay đổi theo quán và điều kiện dùng mã.`;
     if(kind==='ranking') {
       const affordable=stores.filter(store=>bestOffer(store,request)[1].total<=c.budget).length;
       const budgetNote=affordable===0?(zh?`这几家目前都超过 ${money(c.budget)} 的预算；这里保留原候选供你比较，也可以继续要求重新找预算内的店。`:`Các quán này đều vượt ngân sách ${money(c.budget)}. Mình giữ danh sách để bạn đối chiếu; bạn có thể yêu cầu tìm quán khác trong ngân sách.`):zh?`其中 ${affordable} 家在 ${money(c.budget)} 的预算内。`:`Có ${affordable} quán trong ngân sách ${money(c.budget)}.`;
       return zh
-        ? `💰 把这 ${stores.length} 家放在一起比较\n每家都按 ${c.quantity} 份计算，先核算两个平台的店铺优惠、平台券和配送费，再按最低到手价排序。${budgetNote}不同店的菜品与份量可能不同，价格最低只是一个参考。`
+        ? `💰 这几家里，${t(store.name)}的到手价最低\n每家都按 ${c.quantity} 份计算，先核算两个平台的店铺优惠、平台券和配送费，再按最低到手价排序。${budgetNote}不同店的菜品与份量可能不同，价格最低只是一个参考。`
         : `💰 So ${stores.length} quán trong cùng danh sách\nTính ${c.quantity} phần mỗi quán, gồm giảm của quán, mã nền tảng và phí giao; xếp theo tổng thấp nhất của hai nền tảng. ${budgetNote} Món và khẩu phần giữa các quán có thể khác nhau, nên giá thấp nhất chỉ là một tiêu chí.`;
     }
     const result=comparisonFor(store,request),over=result.winner.total-c.budget;
-    const normalized=normalizeQuery(request),notes=[];
-    if(/(?:不吃|不要|不放|不加)香菜|khong (?:an |them |cho )?(?:rau mui|ngo ri)/.test(normalized))notes.push(zh?'不放香菜':'không rau mùi');
-    if(/不辣|(?:不吃|不要|不放|不加)辣椒|khong (?:an |them |cho )?ot|khong cay/.test(normalized))notes.push(zh?'不加辣椒':'không ớt');
     const noteText=notes.length?(zh?`口味要求仍保留：${notes.join('、')}。`:`Giữ yêu cầu khẩu vị: ${notes.join(', ')}. `):'';
     const budget=zh
       ? over>0?`这单超出预算 ${money(over)}，我保留你指定的店铺如实比较。可以减少份数、调整预算，或再找其他店。`:`含配送后，预算还余 ${money(-over)}。`
       : over>0?`Đơn này vượt ngân sách ${money(over)}. Mình vẫn so đúng quán bạn chọn; có thể giảm số phần, điều chỉnh ngân sách hoặc tìm quán khác.`:`Sau phí giao, còn dư ${money(-over)} trong ngân sách.`;
     if(kind==='compare')return zh
-      ? `💰 继续看${store.name}这家店\n同一道${t(store.dishZh)}，共 ${c.quantity} 份，分别计算 GrabFood 和 ShopeeFood。优惠是否达到门槛、封顶减多少、配送是否减免，都按这单重新核算。${noteText}${budget}`
-      : `💰 So tiếp đúng quán ${store.name}\nCùng món ${store.dishZh}, ${c.quantity} phần, đối chiếu GrabFood và ShopeeFood. Tính lại mức dùng mã, giới hạn giảm và ưu đãi giao hàng theo đơn này. ${noteText}${budget}`;
+      ? `💰 ${result.saving?'这单建议选 '+result.winner.name+'，少付 '+money(result.saving):'这单两平台实付相同'}\n比较${t(store.name)}的${t(store.dishZh)}，共 ${c.quantity} 份。优惠门槛、封顶金额和配送减免均按这单计算，下面可以展开每项费用。${noteText}${budget}`
+      : `💰 ${result.saving?'Đơn này nên chọn '+result.winner.name+', tiết kiệm '+money(result.saving):'Hai nền tảng có cùng tổng tiền cho đơn này'}\nSo ${store.dishZh} tại ${store.name}, ${c.quantity} phần. Tính mức dùng mã, giới hạn giảm và ưu đãi giao hàng theo đúng đơn này; có thể mở từng khoản phí bên dưới. ${noteText}${budget}`;
     return zh
-      ? `🥢 这次收敛到一家，方便你决定\n${store.name}的${t(store.dishZh)}：${t(store.description)} ${budget}下面保留菜品、平台与费用结论，菜单和分享也可以直接打开。`
+      ? `🥢 就看${t(store.name)}这家店\n推荐的菜品是${t(store.dishZh)}：${t(store.description)} ${budget}口味要求、平台与费用结论都保留在下面，也可以打开菜单继续确认。`
       : `🥢 Chốt một quán để dễ quyết định\n${store.dishZh} tại ${store.name}: ${store.description} ${budget}Bên dưới là món, nền tảng và tổng tiền; bạn có thể mở thực đơn hoặc lưu quán ngay.`;
   }
   function mountChat(layer,route,open,onCarousel) {
@@ -470,35 +469,52 @@ Vuốt ngang để xem lý do gợi ý từng quán; mở quán để xem thực
       const id=event.target.closest('[data-store-id]')?.dataset.storeId;
       if(id)focusedStore=window.wansoCatalog.find(store=>store.id===id)||focusedStore;
     });
-    const appendRound=(prompt,kind,animate=false)=>{
+    const appendRound=(prompt,animate=false)=>{
       scroller.append(element('p','ios-user-message',prompt));
       const appendAnswer=()=>{
         const joined=requests.join('。');activeRequest=joined;
-        const reference=referencedStore(prompt,candidateStores);
-        if(reference&&kind==='discover'&&!wantsNewRestaurants(prompt))kind=/便宜|划算|贵|价格|re\b|gia\b|tiet kiem/.test(normalizeQuery(prompt))?'compare':'decision';
+        const references=restaurantReferences(prompt,candidateStores);
+        const reference=references.stores.length===1?references.stores[0]:undefined;
         const current=criteria(prompt),previous=criteria(requests.slice(0,-1).join('。'));
         const combined=criteria(joined),conflict=reference&&!foodMatches(reference,combined);
         candidateStores=candidateStores.filter(store=>foodMatches(store,combined));
         if(focusedStore&&!foodMatches(focusedStore,combined))focusedStore=undefined;
         const changedFood=requests.length>1&&!reference&&(current.categories.length&&current.categories.join()!==previous.categories.join()||current.noChicken&&!previous.noChicken);
+        let kind=window.wansoIntent.classify(prompt,{reference:Boolean(reference),multipleReferences:references.stores.length>1,invalidReference:references.invalid,focused:Boolean(focusedStore),candidates:candidateStores.length,foodRequest:current.categories.length>0,foodChanged:changedFood});
         if(changedFood||conflict)kind='discover';
         let stores,photoLimited=false;
         if(kind==='discover') {
           stores=selectedStores({query:joined,surface:'chat',excludedScenes:shownScenes});
           photoLimited=stores.length<5&&shownScenes.size>0&&matchingStores(joined).candidates.length>stores.length;
-          if(stores.length||!photoLimited){candidateStores=stores;focusedStore=stores[0];}
+          if(stores.length||!photoLimited)candidateStores=stores;
+          focusedStore=undefined;
           stores.forEach(store=>shownScenes.add(photoScene(store)));
         } else {
-          if(!candidateStores.length)candidateStores=selectedStores({query:joined,surface:'chat'});
-          focusedStore=reference||focusedStore||candidateStores[0];
+          if(references.stores.length>1&&['ranking','platforms'].includes(kind))candidateStores=references.stores.filter(store=>foodMatches(store,combined));
+          if(reference)focusedStore=reference;
+          if(kind==='decision'&&!focusedStore&&candidateStores.length) {
+            focusedStore=/便宜|划算|最低|re nhat|thap nhat/.test(normalizeQuery(prompt))
+              ? [...candidateStores].sort((a,b)=>bestOffer(a,joined)[1].total-bestOffer(b,joined)[1].total)[0]:candidateStores[0];
+          }
           if(kind==='ranking')candidateStores.sort((a,b)=>bestOffer(a,joined)[1].total-bestOffer(b,joined)[1].total);
-          stores=kind==='ranking'?candidateStores:focusedStore?[focusedStore]:[];
+          stores=['ranking','platforms','refine','clarify'].includes(kind)?candidateStores:focusedStore?[focusedStore]:[];
+          if(['compare','decision'].includes(kind)&&!stores.length)kind='clarify';
         }
         const reply=element('div','ios-chat-reply');
         reply.dataset.kind=kind;
         const avatar=element('span','ios-avatar','✦');avatar.setAttribute('aria-hidden','true');
         const content=element('div','ios-chat-answer');
-        let text=kind==='discover'?replyText(joined,stores):contextualText(kind,stores,joined);
+        const priceQuestion=window.wansoIntent.platformQuestion(prompt)||/费用|价格|便宜|多少钱|到手|总价|gia\b|re\b|chi phi|bao nhieu/.test(normalizeQuery(prompt));
+        const clarification=references.invalid
+          ? window.wansoI18n?.chinese?`这轮候选里还没有这个序号\n目前有 ${stores.length} 家餐厅可选，请从下面选择，或告诉我店铺名称，我不会替你换成另一家。`:`Số thứ tự này chưa có trong danh sách\nHiện có ${stores.length} quán. Hãy chọn bên dưới hoặc cho mình tên quán; mình không tự đổi sang quán khác.`
+          : !priceQuestion
+            ? window.wansoI18n?.chinese?`接下来想怎么选？\n可以告诉我想吃什么、预算多少，让我找几家餐厅；也可以先选定一家，继续看菜品、口味和两个平台的费用。`:`Bạn muốn chọn tiếp thế nào?\nCho mình món muốn ăn và ngân sách để tìm quán, hoặc chọn một quán để xem món, khẩu vị và chi phí trên hai nền tảng.`
+            : window.wansoI18n?.chinese
+              ? `先确认一下，要比较哪家店？\n平台是否更划算，要按同一家店、同一道菜和份数计算，不能只凭平台名称判断。${stores.length?'你还没有选定餐厅，可以直接选择下面一家，我再告诉你该选哪个平台、能省多少。':'告诉我餐厅名称，或先说想吃什么、预算多少，我会先帮你找店。'}`
+              : `Bạn muốn so nền tảng cho quán nào?\nCần cùng quán, món và số phần để so ưu đãi và phí giao, không thể chọn chỉ từ tên nền tảng. ${stores.length?'Bạn chưa chọn quán; hãy chọn một quán bên dưới, mình sẽ tính nền tảng nào rẻ hơn và tiết kiệm bao nhiêu.':'Cho mình tên quán, hoặc món muốn ăn và ngân sách để tìm quán trước.'}`;
+        let text=kind==='discover'?replyText(joined,stores):kind==='clarify'
+          ? clarification
+          :contextualText(kind,stores,joined);
         if(conflict)text=(window.wansoI18n?.chinese
           ? `你指定的${t(reference.name)}这道菜不符合刚补充的饮食要求，我先保留忌口条件，不直接替你选它。\n\n`
           : `Món tại ${reference.name} không đáp ứng yêu cầu ăn uống vừa bổ sung. Mình giữ điều kiện kiêng và chưa chọn món này cho bạn.\n\n`)+text;
@@ -525,7 +541,16 @@ Vuốt ngang để xem lý do gợi ý từng quán; mở quán để xem thực
             });
           },{passive:true});
           content.append(rail,counter);
-        } else if(stores.length)content.append(window.wansoReplyCards.render({kind,stores,request:joined,open}));
+        } else if(stores.length&&!['clarify','refine'].includes(kind))content.append(window.wansoReplyCards.render({kind,stores,request:joined,open}));
+        if(kind==='clarify'||kind==='refine') {
+          const choices=element('div','reply-clarify-options');
+          if(kind==='clarify')stores.slice(0,5).forEach((store,index)=>choices.append(button(`${index+1}. ${t(store.name)}`,'reply-context-choice',()=>submitPrompt(priceQuestion
+            ? window.wansoI18n?.chinese?`比较${t(store.name)}这家店的两个平台，哪个更便宜？`:`So sánh hai nền tảng cho ${store.name}, bên nào rẻ hơn?`
+            : window.wansoI18n?.chinese?`选择${t(store.name)}这家店，帮我确认菜品。`:`Chọn ${store.name}, xác nhận món giúp mình.`))));
+          else if(stores.length)choices.append(button(window.wansoI18n?.chinese?'比较这些店的新总价':'So tổng tiền mới của các quán','reply-context-choice',()=>submitPrompt(window.wansoI18n?.chinese?'这些店哪家总价最低？':'Quán nào có tổng giá thấp nhất?')));
+          choices.append(button(window.wansoI18n?.chinese?'补充想吃什么，先找餐厅':'Nhập món muốn ăn để tìm quán','reply-context-choice',()=>{input.value='';input.placeholder=window.wansoI18n?.chinese?'想吃什么、预算多少？':'Bạn muốn ăn gì, ngân sách bao nhiêu?';input.focus();}));
+          content.append(choices);
+        }
         const actions=element('div','ios-reply-actions');
         const copy=button('⧉ Sao chép','',async()=>{try{await navigator.clipboard.writeText(text+'\n'+[...content.querySelectorAll('.reply-comparison,.reply-decision,.reply-ranking')].map(node=>node.innerText).join('\n'));copy.textContent=t('Đã sao chép');}catch{open('share');}});
         const useful=button('👍 Hữu ích','',()=>{useful.setAttribute('aria-pressed',String(useful.getAttribute('aria-pressed')!=='true'));});
@@ -540,14 +565,13 @@ Vuốt ngang để xem lý do gợi ý từng quán; mở quán để xem thực
     };
     let send,input;
     scroller.append(element('p','rich-thread-label','Chọn món · So giá · Chốt khẩu vị'));
-    const initialKind=replyKind(query);
-    // A first request normally discovers restaurants; explicit named comparisons
-    // can start directly with the two platform quotes.
-    const initialReference=referencedStore(query,[]);
-    appendRound(query,initialReference&&initialKind!=='discover'?initialKind:'discover');
-    const beverage=criteria(query).categories.some(name=>['coffee','tea'].includes(name));
-    const followups=['Tính cả phí giao hàng thì nền tảng nào tiết kiệm hơn?',beverage?'Mình muốn ít đường, ít đá. Chọn giúp mình một quán phù hợp nhất.':'Giữ các yêu cầu ăn uống ở trên và chọn giúp mình một quán phù hợp nhất.'];
-    if(!initialReference)followups.map(t).forEach((prompt,index)=>{requests.push(prompt);appendRound(prompt,index?'decision':'compare');});
+    appendRound(query);
+    if(demoConversation&&candidateStores.length) {
+      const followups=window.wansoI18n?.chinese
+        ? ['比较第1家店两个平台，哪边含配送更便宜？','就选第1家，保留前面的口味要求，帮我确认一下。']
+        : ['So sánh hai nền tảng cho quán thứ nhất, bên nào rẻ hơn khi gồm phí giao?','Chọn quán thứ nhất, giữ các yêu cầu khẩu vị ở trên và xác nhận giúp mình.'];
+      followups.forEach(prompt=>{requests.push(prompt);appendRound(prompt);});
+    }
     const composer=element('form','ios-composer');
     input=element('textarea');input.rows=1;input.enterKeyHint='enter';input.placeholder=t('Nhắn thêm yêu cầu…');
     input.setAttribute('aria-label',t('Hỏi tiếp'));input.maxLength=300;
@@ -557,12 +581,13 @@ Vuốt ngang để xem lý do gợi ý từng quán; mở quán để xem thực
     input.addEventListener('keydown',event=>{
       if(event.key==='Enter'&&!event.isComposing&&(event.ctrlKey||event.metaKey)) {event.preventDefault();composer.requestSubmit();}
     });
-    composer.addEventListener('submit',event=>{
-      event.preventDefault();const text=input.value.trim();if(!text||busy)return;
+    function submitPrompt(text) {
+      text=text.trim();if(!text||busy)return;
       input.value='';send.disabled=true;resizeComposer();
       requests.push(text);
-      appendRound(text,replyKind(text),true);
-    });
+      appendRound(text,true);
+    }
+    composer.addEventListener('submit',event=>{event.preventDefault();submitPrompt(input.value);});
     composer.append(input,send);layer.append(scroller,composer);
     requestAnimationFrame(resizeComposer);
     return scroller;
@@ -572,6 +597,7 @@ Vuốt ngang để xem lý do gợi ý từng quán; mở quán để xem thực
     for(const rail of featuredRails) {if(rail.isConnected)paintFeatured(rail);else featuredRails.delete(rail);}
   }
   return {load,appendMenu,mountChat,homeRestaurants,refreshFeatured,mountProgress,selectedStores,catalogForLocation,offerFor,comparisonFor,calculationText,
+    startChat:text=>{query=String(text).trim()||query;activeRequest=query;demoConversation=false;},
     setQuery:text=>{query=String(text).trim()||query;activeRequest=query;},getQuery:()=>query,setLocation,getLocation:()=>({...location}),
     resetChat:()=>{},restaurants:()=>archive};
 })();

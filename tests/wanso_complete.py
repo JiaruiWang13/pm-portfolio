@@ -121,7 +121,10 @@ with sync_playwright() as playwright:
         expect(progress.locator('.rich-step-list li')).to_have_count(6)
         page.wait_for_function('document.querySelectorAll(".rich-step-list [data-state=done]").length >= 2')
         screenshot(page, name + '-processing')
-        expect(visible(page, '.ios-chat-reply')).to_have_count(3, timeout=10000)
+        expect(visible(page, '.ios-chat-reply')).to_have_count(1, timeout=10000)
+        expect(visible(page, '.ios-user-message')).to_have_count(1)
+        send_followup(page, '比较第1家两个平台的费用。', 2)
+        send_followup(page, '选第1家。', 3)
         expect(visible(page, '.ios-user-message')).to_have_count(3)
         expect(visible(page, '.ios-user-message').first).to_have_text(prompt)
         rails = visible(page, '.rich-chat-rail')
@@ -192,7 +195,7 @@ with sync_playwright() as playwright:
         screenshot(page, 'explore-' + bucket)
         explore.locator('.ios-scenario').first.click()
         expect(visible(page, '.rich-processing')).to_be_visible()
-        expect(visible(page, '.ios-chat-reply')).to_have_count(3, timeout=10000)
+        expect(visible(page, '.ios-chat-reply')).to_have_count(1, timeout=10000)
         prompt = visible(page, '.ios-user-message').first.inner_text()
         assert {'morning': '早餐', 'noon': '午餐', 'afternoon': '下午', 'night': '加班'}[bucket] in prompt, prompt
         first_reply = visible(page, '.ios-chat-reply').first
@@ -207,7 +210,7 @@ with sync_playwright() as playwright:
     context, page, errors, responses = open_page(browser, {'width': 1440, 'height': 900})
     page.get_by_role('textbox', name='输入选餐要求', exact=True).fill('两个人想吃鸡肉热汤河粉，含配送总预算十五万越南盾。')
     page.get_by_role('button', name='搜索', exact=True).click()
-    expect(visible(page, '.ios-chat-reply')).to_have_count(3, timeout=10000)
+    expect(visible(page, '.ios-chat-reply')).to_have_count(1, timeout=10000)
     first_reply = visible(page, '.ios-chat-reply').first
     expect(first_reply.locator('.rich-recommendation')).to_have_count(5)
     expect(first_reply.locator('.rich-total-label').first).to_contain_text(re.compile(r'2\s*份'))

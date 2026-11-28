@@ -316,7 +316,7 @@ window.wansoControls = (() => {
   function runSearch() {
     const text = state.query.trim();
     if (!text) return search();
-    window.wansoNative.setQuery(text);
+    window.wansoNative.startChat(text);
     state.history = true;
     go('generating', true);
   }

@@ -87,11 +87,11 @@ with sync_playwright() as p:
  hold(2); page.locator('.ios-home-search-submit').click()
  expect(page.locator('.rich-processing')).to_be_visible()
  mark('processing','依次理解需求、筛选菜品、核算费用，再整理推荐依据。')
- expect(page.locator('.ios-chat-reply')).to_have_count(3,timeout=15000)
- assert page.locator('.ios-user-message').count()==3
+ expect(page.locator('.ios-chat-reply')).to_have_count(1,timeout=15000)
+ assert page.locator('.ios-user-message').count()==1,'Searching must not invent follow-up questions for the user'
  replies=page.locator('.ios-chat-reply'); chat=page.locator('.ios-chat')
- assert replies.evaluate_all('(nodes)=>nodes.map(node=>node.dataset.kind)')==['discover','compare','decision']
- first=replies.first; comparison=replies.nth(1).locator('.reply-comparison'); decision=replies.nth(2).locator('.reply-decision')
+ expect(replies.first).to_have_attribute('data-kind','discover')
+ first=replies.first
  assert first.locator('.rich-recommendation').count()==5
  assert len(first.locator('.ios-assistant-message').inner_text())>100
  photos=first.locator('.rich-recommendation img').evaluate_all('(images)=>images.map(image=>image.dataset.imageSource)')
@@ -99,17 +99,6 @@ with sync_playwright() as p:
  scenes=first.locator('[data-store-id]').evaluate_all('(nodes)=>nodes.map(node=>window.wansoCatalog.find(store=>store.id===node.dataset.storeId).imageScene)')
  assert len(set(scenes))==5,'Different angles of the same dish must not masquerade as fresh photos'
  recommended_id=first.locator('[data-store-id]').first.get_attribute('data-store-id')
- expect(comparison).to_have_attribute('data-store-id',recommended_id)
- expect(decision).to_have_attribute('data-store-id',recommended_id)
- for reply in [replies.nth(1),replies.nth(2)]:
-  assert reply.locator('.rich-chat-rail,img').count()==0,'Follow-up replies must not repeat the discovery photos'
- assert comparison.locator('.reply-platforms>[data-platform]').count()==2
- ledger_rows=comparison.locator('.reply-ledger-table tbody tr').all()
- ledger_amounts=[[int(re.sub(r'\D','',value)) for value in row.locator('td').all_text_contents()] for row in ledger_rows]
- for index in range(2):
-  values=[row[index] for row in ledger_amounts]
-  assert values[0]-values[1]-values[2]+values[3]-values[4]==values[5],values
- assert int(decision.locator('.reply-chosen-offer').get_attribute('data-total'))==min(ledger_amounts[-1])
  assert page.locator('.phone-nav [aria-current=page]').get_attribute('data-target')=='home'
  chat.evaluate('(el)=>el.scrollTop=0'); page.wait_for_timeout(250)
  mark('recommend','第一轮：先把清淡、不放香菜和预算对应到具体菜品，解释为什么推荐。'); capture('recommend'); hold(7)
@@ -122,6 +111,20 @@ with sync_playwright() as p:
  capture('candidates'); hold(5)
  for _ in range(4): rail_pan(cards,255); hold(5)
  mark('followup','第二轮针对同一家店比较两个平台，不重复推荐店铺；先看实付差多少，再看为什么。')
+ composer=page.locator('.ios-composer');composer.locator('textarea').fill('比较第1家店两个平台，哪边含配送更便宜？');hold(3)
+ composer.locator('button[type=submit]').click()
+ expect(replies).to_have_count(2,timeout=15000)
+ assert page.locator('.ios-user-message').count()==2
+ expect(replies.nth(1)).to_have_attribute('data-kind','compare')
+ comparison=replies.nth(1).locator('.reply-comparison')
+ expect(comparison).to_have_attribute('data-store-id',recommended_id)
+ assert replies.nth(1).locator('.rich-chat-rail,img').count()==0,'A price follow-up must not repeat discovery photos'
+ assert comparison.locator('.reply-platforms>[data-platform]').count()==2
+ ledger_rows=comparison.locator('.reply-ledger-table tbody tr').all()
+ ledger_amounts=[[int(re.sub(r'\D','',value)) for value in row.locator('td').all_text_contents()] for row in ledger_rows]
+ for index in range(2):
+  values=[row[index] for row in ledger_amounts]
+  assert values[0]-values[1]-values[2]+values[3]-values[4]==values[5],values
  scroll_to(chat,page.locator('.ios-user-message').nth(1)); hold(5)
  scroll_to(chat,comparison); capture('followup'); hold(8)
  mark('chat-ledger','展开费用与用券明细，核对店铺折扣、平台券和配送优惠如何影响本单总价。')
@@ -129,6 +132,15 @@ with sync_playwright() as p:
  scroll_to(chat,comparison.locator('.reply-coupon-rules'),12); hold(6)
  comparison.locator('.reply-ledger-toggle').click()
  mark('confirm','第三轮收敛到一家店，保留选定菜品与含配送实付，直接打开菜单继续确认。')
+ composer.locator('textarea').fill('就选第1家，保留不放香菜，帮我确认一下。');hold(3)
+ composer.locator('button[type=submit]').click()
+ expect(replies).to_have_count(3,timeout=15000)
+ assert page.locator('.ios-user-message').count()==3
+ expect(replies.nth(2)).to_have_attribute('data-kind','decision')
+ decision=replies.nth(2).locator('.reply-decision')
+ expect(decision).to_have_attribute('data-store-id',recommended_id)
+ assert replies.nth(2).locator('.rich-chat-rail,img').count()==0,'A decision must not repeat discovery photos'
+ assert int(decision.locator('.reply-chosen-offer').get_attribute('data-total'))==min(ledger_amounts[-1])
  scroll_to(chat,page.locator('.ios-user-message').nth(2)); hold(5)
  scroll_to(chat,decision); capture('confirm'); hold(8)
  decision.locator('.reply-primary').click()

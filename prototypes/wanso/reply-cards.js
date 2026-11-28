@@ -151,16 +151,36 @@ window.wansoReplyCards = (() => {
     return card;
   }
   function tasteNotes(request) {
-    const normalized = String(request || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
-    const notes = [];
-    if (/不放香菜|不要香菜|不加香菜|去掉香菜|khong (?:them )?(?:rau mui|ngo ri|ngo)/.test(normalized)) notes.push(say('不放香菜', 'Không rau mùi'));
-    if (/不辣|不要辣|不放辣|不加辣|khong cay|khong ot/.test(normalized)) notes.push(say('不辣', 'Không cay'));
-    else if (/少辣|微辣|it cay|it ot/.test(normalized)) notes.push(say('少辣', 'Ít cay'));
-    if (/无糖|不加糖|不放糖|不要糖|khong duong/.test(normalized)) notes.push(say('无糖', 'Không đường'));
-    else if (/少糖|it duong/.test(normalized)) notes.push(say('少糖', 'Ít đường'));
-    if (/去冰|不加冰|不放冰|不要冰|khong da/.test(normalized)) notes.push(say('去冰', 'Không đá'));
-    else if (/少冰|it da/.test(normalized)) notes.push(say('少冰', 'Ít đá'));
-    return notes;
+    const text = String(request || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+    // Resolve each preference independently, in conversation order. Longer
+    // overlapping phrases win: “不要香菜” must not become “要香菜”.
+    const groups = [
+      [
+        [/不放香菜|不要香菜|不加香菜|不吃香菜|去掉香菜|去香菜|免香菜|香菜(?:不要|别|不)(?:放|加|要)|khong (?:an |them |cho )?(?:rau mui|ngo ri|ngo)\b/g, ['不放香菜', 'Không rau mùi']],
+        [/可以(?:放|加|吃)香菜|允许香菜|香菜(?:可以|照常|正常)|(?:正常|照常)(?:放|加)香菜|要香菜|加香菜|放香菜|吃香菜|(?:co|them|cho|an) (?:rau mui|ngo ri|ngo)\b|(?:rau mui|ngo ri) (?:binh thuong|nhu cu)\b/g, ['可以放香菜', 'Có rau mùi']]
+      ],
+      [
+        [/不辣|无辣|免辣|不要辣(?:椒)?|不放辣(?:椒)?|不加辣(?:椒)?|不吃辣(?:椒)?|辣椒(?:不要|别|不)(?:放|加)|khong (?:cay|ot)|khong (?:them|cho|an) ot/g, ['不辣', 'Không cay']],
+        [/少辣|微辣|少(?:放|加)辣(?:椒)?|(?:it|bot|giam) (?:cay|ot)/g, ['少辣', 'Ít cay']],
+        [/正常辣|普通辣|辣度正常|照常辣|(?:do )?cay (?:binh thuong|nhu cu)/g, ['正常辣', 'Cay bình thường']]
+      ],
+      [
+        [/无糖|零糖|0\s*%?\s*糖|不加糖|不放糖|不要糖|免糖|khong (?:them |cho )?duong|(?:0\s*%|zero)\s*duong/g, ['无糖', 'Không đường']],
+        [/少糖|低糖|少(?:放|加)糖|(?:it|bot|giam) duong/g, ['少糖', 'Ít đường']],
+        [/全糖|100\s*%\s*糖|(?:100\s*%|du|nguyen)\s*duong/g, ['全糖', '100% đường']],
+        [/正常糖|标准糖|正常甜(?:度)?|糖(?:量|度)正常|duong (?:binh thuong|nhu cu)|(?:do )?ngot binh thuong/g, ['正常糖', 'Đường bình thường']]
+      ],
+      [
+        [/去冰|无冰|免冰|不加冰|不放冰|不要冰|khong (?:them |cho )?da|bo da/g, ['去冰', 'Không đá']],
+        [/少冰|微冰|少(?:放|加)冰|(?:it|bot|giam) da/g, ['少冰', 'Ít đá']],
+        [/正常冰|标准冰|正常(?:加|放)冰|冰(?:量)?正常|照常(?:加|放)冰|da (?:binh thuong|nhu cu)/g, ['正常冰', 'Đá bình thường']]
+      ]
+    ];
+    return groups.flatMap(rules => {
+      const matches = rules.flatMap(([pattern, label]) => [...text.matchAll(pattern)].map(match => ({end:match.index + match[0].length, length:match[0].length, label})));
+      matches.sort((a, b) => b.end - a.end || b.length - a.length);
+      return matches.length ? [say(...matches[0].label)] : [];
+    });
   }
   function decision({stores, request, open}) {
     const store = stores[0];
@@ -192,18 +212,28 @@ window.wansoReplyCards = (() => {
     card.append(actions);
     return card;
   }
-  function ranking({stores, request, open}) {
-    const sorted = stores.map(store => ({store, entries:offersFor(store, request)})).map(row => ({...row, best:rankedOffers(row.entries)[0]})).sort((a, b) => a.best.offer.total - b.best.offer.total).slice(0, 5);
-    const card = node('section', 'reply-card reply-ranking');
+  function ranking({stores, request, open, byPlatform = false}) {
+    const rows = stores.map(store => ({store, entries:offersFor(store, request)})).map(row => ({...row, best:rankedOffers(row.entries)[0]}));
+    const sorted = (byPlatform ? rows : rows.sort((a, b) => a.best.offer.total - b.best.offer.total)).slice(0, 5);
+    const card = node('section', 'reply-card ' + (byPlatform ? 'reply-multi-platform' : 'reply-ranking'));
+    card.dataset.quantity = sorted[0].best.offer.quantity;
     const heading = node('header', 'reply-card-heading');
-    heading.append(node('span', 'reply-card-eyebrow', say('换一种方式挑选', 'Chọn theo tổng tiền')), node('h3', 'reply-store-name', say('这几家，实付从低到高', 'Tổng tiền từ thấp đến cao')), node('p', 'reply-dish', say(`每家 ${sorted[0].best.offer.quantity} 份 · 包含配送与适用优惠`, `${sorted[0].best.offer.quantity} phần mỗi quán · Đã gồm phí giao & ưu đãi`)));
+    heading.append(node('span', 'reply-card-eyebrow', byPlatform ? say('同店双平台 · 逐家核算', 'Hai nền tảng · So từng quán') : say('换一种方式挑选', 'Chọn theo tổng tiền')), node('h3', 'reply-store-name', byPlatform ? say('这几家分别在哪个平台更省', 'Mỗi quán nên đặt ở nền tảng nào?') : say('这几家，实付从低到高', 'Tổng tiền từ thấp đến cao')), node('p', 'reply-dish', say(`每家 ${sorted[0].best.offer.quantity} 份 · 包含配送与适用优惠`, `${sorted[0].best.offer.quantity} phần mỗi quán · Đã gồm phí giao & ưu đãi`)));
     card.append(heading);
-    const list = node('ol', 'reply-ranking-list');
+    const list = node(byPlatform ? 'ul' : 'ol', 'reply-ranking-list');
     sorted.forEach(({store, entries, best}, index) => {
-      const row = node('li', 'reply-ranking-row');
+      const row = node('li', 'reply-ranking-row' + (byPlatform ? ' reply-platform-row' : ''));
+      const ordered = rankedOffers(entries);
+      const saving = ordered[1] ? ordered[1].offer.total - best.offer.total : 0;
+      const tied = ordered.length > 1 && saving === 0;
       row.dataset.storeId = store.id;
       row.dataset.total = best.offer.total;
-      const number = node('span', 'reply-rank', String(index + 1));
+      const number = node('span', 'reply-rank', byPlatform ? undefined : String(index + 1));
+      if (byPlatform) {
+        number.append(icon('compare'));
+        row.dataset.bestPlatform = tied ? 'tie' : best.key;
+        row.dataset.saving = saving;
+      }
       number.setAttribute('aria-hidden', 'true');
       const content = node('div', 'reply-ranking-content');
       const detail = button(translated(store.name), 'reply-ranking-detail', () => open('catalogStore', {id:store.id, request, section:'.native-store-platforms'}), 'chevron');
@@ -211,13 +241,22 @@ window.wansoReplyCards = (() => {
       content.append(detail, node('p', 'reply-ranking-dish', translated(store.dish)));
       const prices = node('div', 'reply-ranking-prices');
       entries.forEach(({key, offer}) => {
-        const price = node('div', 'reply-platform' + (key === best.key ? ' is-best' : ''));
+        const price = node('div', 'reply-platform' + (byPlatform && tied ? ' is-tied' : key === best.key ? ' is-best' : ''));
         price.dataset.platform = key;
         price.dataset.total = offer.total;
         price.append(node('span', 'reply-platform-name', platformName(key, offer)), node('strong', 'reply-platform-total', money(offer.total)));
         prices.append(price);
       });
       content.append(prices);
+      if (byPlatform) {
+        const result = node('p', 'reply-platform-result');
+        const conclusion = ordered.length < 2
+          ? say(`目前仅有 ${platformName(best.key, best.offer)} 的报价`, `Hiện chỉ có giá từ ${platformName(best.key, best.offer)}`)
+          : tied ? say('双平台实付相同', 'Hai nền tảng cùng tổng tiền')
+            : say(`${platformName(best.key, best.offer)} 少付 ${money(saving)}`, `${platformName(best.key, best.offer)} tiết kiệm ${money(saving)}`);
+        result.append(icon(tied ? 'compare' : 'check'), node('span', '', conclusion));
+        content.append(result);
+      }
       row.append(number, content);
       list.append(row);
     });
@@ -227,7 +266,7 @@ window.wansoReplyCards = (() => {
   function render({kind, stores = [], request = '', open = () => {}} = {}) {
     const usable = stores.filter(store => store && Object.keys(store.platforms || {}).length);
     if (!usable.length) return node('p', 'reply-empty', say('暂时没有可比较的店铺，可以调整条件再试。', 'Chưa có quán phù hợp để so sánh. Bạn có thể đổi điều kiện.'));
-    return ({compare, decision, ranking}[kind] || compare)({stores:usable, request, open});
+    return ({compare, decision, ranking, platforms:args => ranking({...args, byPlatform:true})}[kind] || compare)({stores:usable, request, open});
   }
-  return {render};
+  return {render, tasteNotes};
 })();

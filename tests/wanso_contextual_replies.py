@@ -66,7 +66,10 @@ with sync_playwright() as p:
         page.locator('.native-home-query').fill(prompt)
         page.locator('.ios-home-search-submit').click()
         replies = page.locator('.rich-chat .ios-chat-reply')
-        expect(replies).to_have_count(3, timeout=15000)
+        expect(replies).to_have_count(1, timeout=15000)
+        expect(page.locator('.ios-user-message')).to_have_count(1)
+        send(page, '比较第1家两个平台的费用。' if lang == 'zh' else 'So sánh hai nền tảng cho quán thứ 1.')
+        send(page, '选第1家。' if lang == 'zh' else 'Chọn quán thứ 1.')
         assert replies.evaluate_all('(items)=>items.map(e=>e.dataset.kind)') == ['discover', 'compare', 'decision']
         first = replies.first
         ids = reply_ids(first)
@@ -84,7 +87,7 @@ with sync_playwright() as p:
         for index in [1, 2]:
             expect(replies.nth(index).locator('img')).to_have_count(0)
             expect(replies.nth(index).locator('.rich-chat-rail')).to_have_count(0)
-        checks.append(f'{lang}: initial answers use discovery, same-store comparison, then decision without repeated photographs')
+        checks.append(f'{lang}: real search produces one reply; explicit follow-ups compare and choose without repeated photographs')
 
         # Explicit ordinal and changed quantity must resolve the previous rail's
         # second restaurant, even though the seeded decision selected another.

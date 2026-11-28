@@ -7,7 +7,7 @@ BASE=os.getenv('PORTFOLIO_URL','http://127.0.0.1:8765/').rstrip('/')+'/'
 OUT=Path(__file__).resolve().parents[1]/'work'/'wanso-multiline';OUT.mkdir(exist_ok=True)
 checks=[]
 with sync_playwright() as p:
-    browser=p.chromium.launch(channel='chrome',headless=True)
+    browser=p.chromium.launch(headless=True)
     for width,touch,locale in [(320,True,'zh'),(390,True,'zh'),(1440,False,'zh'),(390,True,'vi')]:
         page=browser.new_page(viewport={'width':width,'height':900},has_touch=touch,is_mobile=touch,reduced_motion='reduce')
         errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -32,7 +32,7 @@ with sync_playwright() as p:
         assert field.evaluate('(e)=>e.clientHeight')<expanded
         prompt='想吃鸡肉河粉，清淡一点。\n不放香菜，含配送不超过八万越南盾。' if locale=='zh' else 'Muốn ăn phở gà thanh đạm.\nKhông rau mùi, tối đa 80.000đ gồm giao hàng.'
         field.fill(prompt);page.locator('.ios-home-search-submit').click()
-        expect(page.locator('.ios-chat-reply')).to_have_count(3,timeout=15000)
+        expect(page.locator('.ios-chat-reply')).to_have_count(1,timeout=15000)
         composer=page.locator('.ios-composer');draft=composer.locator('textarea')
         draft.fill(('请保留之前的预算，帮我比较每家店的配送费、优惠券和招牌菜。\n' if locale=='zh' else 'Giữ ngân sách và so sánh phí giao hàng, mã giảm giá và món chính.\n')*4)
         assert draft.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
@@ -56,7 +56,7 @@ with sync_playwright() as p:
         draft.fill('不放辣椒\n香菜另放' if locale=='zh' else 'Không ớt\nRau mùi để riêng')
         if touch: composer.locator('button').click()
         else: draft.press('Control+Enter')
-        expect(page.locator('.ios-chat-reply')).to_have_count(4,timeout=15000)
+        expect(page.locator('.ios-chat-reply')).to_have_count(2,timeout=15000)
         expect(draft).to_have_value('')
         assert composer.evaluate('(e)=>e.clientHeight')<before
         draft.fill('请比较各家店的配送费用、优惠券和招牌菜，并且保留清淡、不放香菜的要求。' if locale=='zh' else 'Mình muốn so sánh phí giao hàng, mã giảm giá và món chính, giữ ngân sách và không rau mùi.')
