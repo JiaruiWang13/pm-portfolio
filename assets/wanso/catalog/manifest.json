@@ -75,7 +75,8 @@
       "bytes": 86810,
       "sha256": "e67b63e4d5367e500d6e0946ca60ebf0560f264ba07ee2025caf90b5f4ba9962",
       "stores": [
-        "demo-33"
+        "demo-33",
+        "demo-81"
       ]
     },
     {
@@ -94,7 +95,8 @@
       "bytes": 41250,
       "sha256": "092d9705ec0b27e03b083278fe7bbb16a522b60f73daabfd430727c12de77a1f",
       "stores": [
-        "demo-49"
+        "demo-49",
+        "demo-57"
       ]
     },
     {
@@ -112,9 +114,7 @@
       "height": 480,
       "bytes": 45322,
       "sha256": "4bd43124160e748f1f2763f1c1f9b93ba3d6ad14404e6ed3a05e2668404b83a0",
-      "stores": [
-        "demo-57"
-      ]
+      "stores": []
     },
     {
       "category": "pho",
@@ -150,9 +150,7 @@
       "height": 480,
       "bytes": 26858,
       "sha256": "fd9aacd8c9c64f0d57d8c98be505fb986cd10da54e7dd94b1d0d09f60b4e8517",
-      "stores": [
-        "demo-65"
-      ]
+      "stores": []
     },
     {
       "category": "pho",
@@ -188,9 +186,7 @@
       "height": 482,
       "bytes": 44142,
       "sha256": "dcb936f0ae2fb8221759c4f035dfeed7e3c85a9cb493de59c1f435fd604db5bb",
-      "stores": [
-        "demo-81"
-      ]
+      "stores": []
     },
     {
       "category": "pho",
@@ -208,6 +204,7 @@
       "bytes": 78272,
       "sha256": "36eaee3118a0e0807a54e61db1924aa9d290cc7681e184fc8005e5120a35d709",
       "stores": [
+        "demo-65",
         "demo-89"
       ]
     },
@@ -228,7 +225,8 @@
       "sha256": "5c0dc1d7261a9e3dafb8116b82fd5fc22a6acf3f002e1cb162db6dfbc624379c",
       "stores": [
         "demo-25"
-      ]
+      ],
+      "description": "Vietnamese chicken soup (Pho) — verified against the Commons source description and Phở gà category."
     },
     {
       "category": "pho",
@@ -359,9 +357,8 @@
       "height": 427,
       "bytes": 24338,
       "sha256": "e5e7223cde0d0518b249a482e0041f5911e7d3a21306b0535a3c6bc27551d977",
-      "stores": [
-        "demo-43"
-      ]
+      "stores": [],
+      "catalogExclusion": "Source does not establish the advertised boiled preparation; pictured chicken has a prominent red sauce or browned skin."
     },
     {
       "category": "rice",
@@ -378,9 +375,8 @@
       "height": 480,
       "bytes": 51270,
       "sha256": "7f821340568fefd5a2f068f93fbc483d5b41acc1286672c4a57e63398b7ac774",
-      "stores": [
-        "demo-51"
-      ]
+      "stores": [],
+      "catalogExclusion": "Generic chicken-platter source does not establish the advertised boiled chicken rice meal."
     },
     {
       "category": "rice",
@@ -397,9 +393,8 @@
       "height": 480,
       "bytes": 43666,
       "sha256": "c1a909d835e6f418bdc07e28199a41c1f5845145976d88f796b805f3e315a9eb",
-      "stores": [
-        "demo-59"
-      ]
+      "stores": [],
+      "catalogExclusion": "Mixed preparation includes a coated chicken leg; not an unambiguous boiled chicken rice serving."
     },
     {
       "category": "rice",
@@ -416,9 +411,8 @@
       "height": 480,
       "bytes": 30378,
       "sha256": "3dc8cc5fa28697378cc7e2818103099b9dfe425630238dd4d917a2fb694a54a1",
-      "stores": [
-        "demo-67"
-      ]
+      "stores": [],
+      "catalogExclusion": "The pictured fried-egg serving does not unambiguously match the advertised boiled chicken rice meal."
     },
     {
       "category": "rice",
@@ -531,7 +525,8 @@
       "bytes": 29310,
       "sha256": "da4d86cd34fc76aa27ccf666ae21995e13255e97d4d991dd5149eb0e597dd6e2",
       "stores": [
-        "demo-3"
+        "demo-3",
+        "demo-43"
       ]
     },
     {
@@ -569,7 +564,8 @@
       "bytes": 30654,
       "sha256": "dabf1f381569be1936ff98608177a1cf287c70ab589f15a3b4003b1f29dfcbab",
       "stores": [
-        "demo-19"
+        "demo-19",
+        "demo-51"
       ]
     },
     {
@@ -588,7 +584,8 @@
       "bytes": 32140,
       "sha256": "4d0acafd3513c45b5ae4e0d8124d7af2fb82cfa043aaa80427565c289ab32701",
       "stores": [
-        "demo-11"
+        "demo-11",
+        "demo-59"
       ]
     },
     {
@@ -607,7 +604,8 @@
       "bytes": 32488,
       "sha256": "d782838508d8a4668df8a590d1eb9f7a19ad68172d1a80f32fa05640f410b1fa",
       "stores": [
-        "demo-27"
+        "demo-27",
+        "demo-67"
       ]
     },
     {
@@ -739,9 +737,8 @@
       "height": 480,
       "bytes": 26514,
       "sha256": "7dc56fc5b064e5cb793e87f4fade34f594a1bb5ecccf6993d29c86d6b44dea1a",
-      "stores": [
-        "demo-46"
-      ]
+      "stores": [],
+      "catalogExclusion": "Accompanying filled bánh mì does not match butter bread."
     },
     {
       "category": "coffee",
@@ -834,9 +831,8 @@
       "height": 640,
       "bytes": 36570,
       "sha256": "e4daa3c77beb30e56bf28294427e2eff7f388c2e2299a70f5ec99c3cf8fca7ba",
-      "stores": [
-        "demo-38"
-      ]
+      "stores": [],
+      "catalogExclusion": "The source does not establish a Vietnamese milk coffee; no exact milk-coffee claim is made from a black coffee or filter photograph."
     },
     {
       "category": "coffee",
@@ -853,9 +849,8 @@
       "height": 640,
       "bytes": 42662,
       "sha256": "f29557c72d27ad8691f3f64c6f7a8eb634e1cb9bcabd0956db40cb3ca2da7e69",
-      "stores": [
-        "demo-54"
-      ]
+      "stores": [],
+      "catalogExclusion": "Accompanying crêpe does not match butter bread."
     },
     {
       "category": "coffee",
@@ -872,9 +867,8 @@
       "height": 640,
       "bytes": 22762,
       "sha256": "cf20a59026372d3d18e0ebc4b0af7325ccd4692daf97d93ac846689900caea66",
-      "stores": [
-        "demo-62"
-      ]
+      "stores": [],
+      "catalogExclusion": "The source does not establish a Vietnamese milk coffee; no exact milk-coffee claim is made from a black coffee or filter photograph."
     },
     {
       "category": "coffee",
@@ -891,9 +885,8 @@
       "height": 391,
       "bytes": 26958,
       "sha256": "2da8c9f50f8c4f466d99a17028c8456723638509fc2c19dfc78ea5eca87bde37",
-      "stores": [
-        "demo-70"
-      ]
+      "stores": [],
+      "catalogExclusion": "The source does not establish a Vietnamese milk coffee; no exact milk-coffee claim is made from a black coffee or filter photograph."
     },
     {
       "category": "coffee",
@@ -910,9 +903,8 @@
       "height": 640,
       "bytes": 31206,
       "sha256": "cc5a0ee21894c6da09ac4a6e3f4e7ea6f9414bcc5f827dbbebaeb71ac0355f2e",
-      "stores": [
-        "demo-78"
-      ]
+      "stores": [],
+      "catalogExclusion": "The source does not establish a Vietnamese milk coffee; no exact milk-coffee claim is made from a black coffee or filter photograph."
     },
     {
       "category": "coffee",
@@ -929,9 +921,8 @@
       "height": 640,
       "bytes": 11186,
       "sha256": "8a2d4979443301928ecac4b8ef8ffe686966e82a5c0e93797d3100de271baf61",
-      "stores": [
-        "demo-86"
-      ]
+      "stores": [],
+      "catalogExclusion": "Pour-over brewing equipment, not a served Vietnamese milk coffee."
     },
     {
       "category": "coffee",
@@ -948,9 +939,8 @@
       "height": 640,
       "bytes": 33542,
       "sha256": "25d9bf06d36c3a9bc90dff739ee14e6be990a5b068573ffb0bdd9279295ded2a",
-      "stores": [
-        "demo-94"
-      ]
+      "stores": [],
+      "catalogExclusion": "The source does not establish a Vietnamese milk coffee; no exact milk-coffee claim is made from a black coffee or filter photograph."
     },
     {
       "category": "coffee",
@@ -967,9 +957,8 @@
       "height": 640,
       "bytes": 37626,
       "sha256": "99727dc4928a360db812ac854f4cfe295eef3199e9122b3e8497d321a89dbf7a",
-      "stores": [
-        "demo-102"
-      ]
+      "stores": [],
+      "catalogExclusion": "The source does not establish a Vietnamese milk coffee; no exact milk-coffee claim is made from a black coffee or filter photograph."
     },
     {
       "category": "coffee",
@@ -1005,9 +994,8 @@
       "height": 640,
       "bytes": 36386,
       "sha256": "df4a783ab980584d9af9542355eb69fb40cb15d2540113bce8d53fa14928d1e7",
-      "stores": [
-        "demo-118"
-      ]
+      "stores": [],
+      "catalogExclusion": "The source does not establish a Vietnamese milk coffee; no exact milk-coffee claim is made from a black coffee or filter photograph."
     },
     {
       "category": "coffee",
@@ -1024,9 +1012,8 @@
       "height": 640,
       "bytes": 42460,
       "sha256": "e315d3d0d8517bf8f46658f57b88fd8bc327b2de15cb6cebafd00da4d2ead00d",
-      "stores": [
-        "demo-126"
-      ]
+      "stores": [],
+      "catalogExclusion": "The source does not establish a Vietnamese milk coffee; no exact milk-coffee claim is made from a black coffee or filter photograph."
     },
     {
       "category": "tea",
@@ -1423,9 +1410,8 @@
       "height": 640,
       "bytes": 31154,
       "sha256": "a030e432c708c119019338dc4a7401410476973a7e59bf69a42e7d21c4376c1e",
-      "stores": [
-        "demo-45"
-      ]
+      "stores": [],
+      "catalogExclusion": "Tofu with congee, not the advertised rice meal."
     },
     {
       "category": "veggie",
@@ -1575,9 +1561,8 @@
       "height": 640,
       "bytes": 64586,
       "sha256": "5cec00f10a7da53562400d6623275f2f4ed59a56634fa6daba21ae8514579684",
-      "stores": [
-        "demo-93"
-      ]
+      "stores": [],
+      "catalogExclusion": "Raw vegetable and tofu salad, not the advertised rice meal."
     },
     {
       "category": "veggie",
@@ -1651,9 +1636,7 @@
       "height": 640,
       "bytes": 41666,
       "sha256": "c993a717defe997b0edb7a4a040ba263b9a80643ba7dff99352708f2614a7c6f",
-      "stores": [
-        "demo-44"
-      ]
+      "stores": []
     },
     {
       "category": "banh",
@@ -1670,9 +1653,7 @@
       "height": 480,
       "bytes": 67694,
       "sha256": "19957977d0160a5a22dcadfaff05638b83f238de4f3a7c433dd4a8b50923faeb",
-      "stores": [
-        "demo-52"
-      ]
+      "stores": []
     },
     {
       "category": "banh",
@@ -1689,9 +1670,8 @@
       "height": 480,
       "bytes": 49240,
       "sha256": "a91bbeb6bb3d9150587129e4558dde0c43e0662c29ce43502fd5b6baa122009b",
-      "stores": [
-        "demo-28"
-      ]
+      "stores": [],
+      "catalogExclusion": "Chicken filling is not established by the source."
     },
     {
       "category": "banh",
@@ -1709,7 +1689,8 @@
       "bytes": 21698,
       "sha256": "b1506f638fa820d9c3eea703727e1a48bb091eeb1945ac40328171b64cd91edf",
       "stores": [
-        "demo-36"
+        "demo-36",
+        "demo-60"
       ]
     },
     {
@@ -1727,9 +1708,7 @@
       "height": 480,
       "bytes": 37206,
       "sha256": "87b6124b066e841189566b34abfa6abee73ab75748e14f87c046629ecbd6135a",
-      "stores": [
-        "demo-60"
-      ]
+      "stores": []
     },
     {
       "category": "banh",
@@ -1747,7 +1726,8 @@
       "bytes": 82354,
       "sha256": "2e4425b8af6e7684ca971df2abd83dea3bdafc61e6b97c4202d9e028656355ab",
       "stores": [
-        "demo-12"
+        "demo-12",
+        "demo-52"
       ]
     },
     {
@@ -1765,9 +1745,8 @@
       "height": 480,
       "bytes": 40572,
       "sha256": "232a4994575b1223f0872578bf1ca36ccefaa19836cd403ea01a95508b3f0103",
-      "stores": [
-        "demo-4"
-      ]
+      "stores": [],
+      "catalogExclusion": "Chicken filling is not established by the source."
     },
     {
       "category": "banh",
@@ -1784,9 +1763,7 @@
       "height": 640,
       "bytes": 49018,
       "sha256": "ae1d7d3ca87e254ba21e94a0eeaa80bc3e76162c09b26a279b27f4c4c718350e",
-      "stores": [
-        "demo-68"
-      ]
+      "stores": []
     },
     {
       "category": "banh",
@@ -1803,9 +1780,7 @@
       "height": 427,
       "bytes": 14658,
       "sha256": "c5982b3864fa854bad81ae7cc4305f52a021827ee2c264c35dcecaae9a53fe44",
-      "stores": [
-        "demo-76"
-      ]
+      "stores": []
     },
     {
       "category": "banh",
@@ -1822,9 +1797,8 @@
       "height": 479,
       "bytes": 46992,
       "sha256": "38a509434cc4c21bffcc6698ab9e9d9fd3fcd07287b5b6a18b2b7a176da52b44",
-      "stores": [
-        "demo-20"
-      ]
+      "stores": [],
+      "catalogExclusion": "Chicken filling is not established by the source."
     },
     {
       "category": "banh",
@@ -1842,6 +1816,7 @@
       "bytes": 23110,
       "sha256": "a3a0f4d693796bf017757ea2a091c6f6930d836eac7ab4e7051a44ee2094b09f",
       "stores": [
+        "demo-44",
         "demo-84"
       ]
     },
@@ -1860,9 +1835,8 @@
       "height": 640,
       "bytes": 68376,
       "sha256": "661425ced5932d80cae996e7ce8396417c3acb3f27a173e4b41d9c3eb6bd24d8",
-      "stores": [
-        "demo-10"
-      ]
+      "stores": [],
+      "catalogExclusion": "Chicken bún salad; not flat-rice-noodle phở trộn."
     },
     {
       "category": "mixed",
@@ -1879,9 +1853,8 @@
       "height": 427,
       "bytes": 50324,
       "sha256": "2a179eca2c61e544b60c97b49d4a91902e6e5b2ed88ea29f166b70ed1aa37993",
-      "stores": [
-        "demo-2"
-      ]
+      "stores": [],
+      "catalogExclusion": "Chicken Bo Bun; not flat-rice-noodle phở trộn."
     },
     {
       "category": "bun",
@@ -1898,9 +1871,8 @@
       "height": 640,
       "bytes": 59818,
       "sha256": "f58bb94f91660e9939ce3fffb487003c28cf12039b6b0ac9e04946dcff7919e4",
-      "stores": [
-        "demo-8"
-      ]
+      "stores": [],
+      "catalogExclusion": "Source identifies miến gà (glass noodles), not bún gà."
     },
     {
       "category": "mixed",
@@ -1916,11 +1888,10 @@
       "bytes": 48506,
       "sha256": "84e06d77186f4d534305560a02cf3041cc1ed7ea0d488cb26b072297a5e64451",
       "description": "chicken bo bun at noon in a Parisian restaurant",
-      "stores": [
-        "demo-18"
-      ],
+      "stores": [],
       "sourceWidth": null,
-      "sourceHeight": null
+      "sourceHeight": null,
+      "catalogExclusion": "Chicken Bo Bun; not phở trộn."
     },
     {
       "category": "mixed",
@@ -1936,11 +1907,10 @@
       "bytes": 39226,
       "sha256": "ec76eb7c638927c3e2b582133781b6052ce8835e17e02ebeba787c59646c98cf",
       "description": "Bún with Lemongrass Chicken",
-      "stores": [
-        "demo-26"
-      ],
+      "stores": [],
       "sourceWidth": null,
-      "sourceHeight": null
+      "sourceHeight": null,
+      "catalogExclusion": "Bún with lemongrass chicken; not phở trộn."
     },
     {
       "category": "mixed",
@@ -1956,11 +1926,10 @@
       "bytes": 59662,
       "sha256": "9b19c0bf3e78761be2bdb456ccd494bb503bbd66576205058555b56e9aee3201",
       "description": "Bo Bun with curry chicken @ Le Cambodge @ Paris 15",
-      "stores": [
-        "demo-34"
-      ],
+      "stores": [],
       "sourceWidth": null,
-      "sourceHeight": null
+      "sourceHeight": null,
+      "catalogExclusion": "Bún trộn; not phở trộn."
     },
     {
       "category": "pho",
@@ -1996,44 +1965,47 @@
       "bytes": 51550,
       "sha256": "504632628563adfa65fba945bc643120ac1aa8372dea075c4da53b366e760b67",
       "description": "Cellophane noodles with chicken.",
-      "stores": [
-        "demo-16"
-      ],
+      "stores": [],
       "sourceWidth": null,
-      "sourceHeight": null
+      "sourceHeight": null,
+      "catalogExclusion": "Source identifies miến gà (glass noodles), not bún gà."
     }
   ],
   "illustrations": [
     {
       "file": "illustration-016.svg",
       "category": "bun",
-      "store": null,
+      "store": "demo-8",
       "license": "CC0-1.0",
       "creator": "Portfolio project — original SVG illustration",
-      "inUse": false
+      "inUse": true
     },
     {
       "file": "illustration-018.svg",
       "category": "mixed",
-      "store": null,
+      "store": "demo-2",
       "license": "CC0-1.0",
       "creator": "Portfolio project — original SVG illustration",
-      "inUse": false
+      "inUse": true
     },
     {
       "file": "illustration-024.svg",
       "category": "bun",
       "store": "demo-24",
       "license": "CC0-1.0",
-      "creator": "Portfolio project — original SVG illustration"
+      "creator": "Portfolio project — original SVG illustration",
+      "stores": [
+        "demo-16",
+        "demo-24"
+      ]
     },
     {
       "file": "illustration-026.svg",
       "category": "mixed",
-      "store": null,
+      "store": "demo-10",
       "license": "CC0-1.0",
       "creator": "Portfolio project — original SVG illustration",
-      "inUse": false
+      "inUse": true
     },
     {
       "file": "illustration-032.svg",
@@ -2045,10 +2017,10 @@
     {
       "file": "illustration-034.svg",
       "category": "mixed",
-      "store": null,
+      "store": "demo-18",
       "license": "CC0-1.0",
       "creator": "Portfolio project — original SVG illustration",
-      "inUse": false
+      "inUse": true
     },
     {
       "file": "illustration-040.svg",
@@ -2062,7 +2034,11 @@
       "category": "mixed",
       "store": "demo-42",
       "license": "CC0-1.0",
-      "creator": "Portfolio project — original SVG illustration"
+      "creator": "Portfolio project — original SVG illustration",
+      "stores": [
+        "demo-26",
+        "demo-42"
+      ]
     },
     {
       "file": "illustration-048.svg",
@@ -2076,7 +2052,11 @@
       "category": "mixed",
       "store": "demo-50",
       "license": "CC0-1.0",
-      "creator": "Portfolio project — original SVG illustration"
+      "creator": "Portfolio project — original SVG illustration",
+      "stores": [
+        "demo-34",
+        "demo-50"
+      ]
     },
     {
       "file": "illustration-056.svg",
@@ -2153,7 +2133,11 @@
       "category": "banh",
       "store": "demo-92",
       "license": "CC0-1.0",
-      "creator": "Portfolio project — original SVG illustration"
+      "creator": "Portfolio project — original SVG illustration",
+      "stores": [
+        "demo-4",
+        "demo-92"
+      ]
     },
     {
       "file": "illustration-096.svg",
@@ -2174,7 +2158,11 @@
       "category": "banh",
       "store": "demo-100",
       "license": "CC0-1.0",
-      "creator": "Portfolio project — original SVG illustration"
+      "creator": "Portfolio project — original SVG illustration",
+      "stores": [
+        "demo-20",
+        "demo-100"
+      ]
     },
     {
       "file": "illustration-104.svg",
@@ -2195,7 +2183,11 @@
       "category": "banh",
       "store": "demo-108",
       "license": "CC0-1.0",
-      "creator": "Portfolio project — original SVG illustration"
+      "creator": "Portfolio project — original SVG illustration",
+      "stores": [
+        "demo-28",
+        "demo-108"
+      ]
     },
     {
       "file": "illustration-112.svg",
@@ -2216,14 +2208,22 @@
       "category": "banh",
       "store": "demo-116",
       "license": "CC0-1.0",
-      "creator": "Portfolio project — original SVG illustration"
+      "creator": "Portfolio project — original SVG illustration",
+      "stores": [
+        "demo-68",
+        "demo-116"
+      ]
     },
     {
       "file": "illustration-117.svg",
       "category": "veggie",
       "store": "demo-117",
       "license": "CC0-1.0",
-      "creator": "Portfolio project — original SVG illustration"
+      "creator": "Portfolio project — original SVG illustration",
+      "stores": [
+        "demo-45",
+        "demo-117"
+      ]
     },
     {
       "file": "illustration-120.svg",
@@ -2244,14 +2244,22 @@
       "category": "banh",
       "store": "demo-124",
       "license": "CC0-1.0",
-      "creator": "Portfolio project — original SVG illustration"
+      "creator": "Portfolio project — original SVG illustration",
+      "stores": [
+        "demo-76",
+        "demo-124"
+      ]
     },
     {
       "file": "illustration-125.svg",
       "category": "veggie",
       "store": "demo-125",
       "license": "CC0-1.0",
-      "creator": "Portfolio project — original SVG illustration"
+      "creator": "Portfolio project — original SVG illustration",
+      "stores": [
+        "demo-93",
+        "demo-125"
+      ]
     },
     {
       "file": "illustration-128.svg",
@@ -2286,7 +2294,13 @@
       "category": "coffee",
       "store": "demo-134",
       "license": "CC0-1.0",
-      "creator": "Portfolio project — original SVG illustration"
+      "creator": "Portfolio project — original SVG illustration",
+      "stores": [
+        "demo-38",
+        "demo-70",
+        "demo-102",
+        "demo-134"
+      ]
     },
     {
       "file": "illustration-136.svg",
@@ -2321,7 +2335,13 @@
       "category": "coffee",
       "store": "demo-142",
       "license": "CC0-1.0",
-      "creator": "Portfolio project — original SVG illustration"
+      "creator": "Portfolio project — original SVG illustration",
+      "stores": [
+        "demo-46",
+        "demo-78",
+        "demo-118",
+        "demo-142"
+      ]
     },
     {
       "file": "illustration-144.svg",
@@ -2364,7 +2384,13 @@
       "category": "coffee",
       "store": "demo-150",
       "license": "CC0-1.0",
-      "creator": "Portfolio project — original SVG illustration"
+      "creator": "Portfolio project — original SVG illustration",
+      "stores": [
+        "demo-54",
+        "demo-86",
+        "demo-126",
+        "demo-150"
+      ]
     },
     {
       "file": "illustration-151.svg",
@@ -2413,7 +2439,12 @@
       "category": "coffee",
       "store": "demo-158",
       "license": "CC0-1.0",
-      "creator": "Portfolio project — original SVG illustration"
+      "creator": "Portfolio project — original SVG illustration",
+      "stores": [
+        "demo-62",
+        "demo-94",
+        "demo-158"
+      ]
     },
     {
       "file": "illustration-159.svg",

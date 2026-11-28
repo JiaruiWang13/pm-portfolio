@@ -39,7 +39,7 @@ document.querySelector('[data-launch]')?.addEventListener('click', event => {
 });
 function openPhone(trigger, frameId = '') {
   const frame = document.createElement('iframe');
-  frame.src = new URL('prototypes/wanso/?embed=1&device=1&expanded=1&lang=zh&v=wanso-followups1', document.querySelector('.identity').href).href;
+  frame.src = new URL('prototypes/wanso/?embed=1&device=1&expanded=1&lang=zh&v=wanso-content1', document.querySelector('.identity').href).href;
   if (/^[a-z0-9-]{1,40}$/.test(frameId)) frame.src += '#' + frameId;
   frame.title = 'Wanso 中文展示版手机原型';
   frame.referrerPolicy = 'no-referrer';

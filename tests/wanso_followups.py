@@ -25,9 +25,9 @@ def store_ids(reply, selector='.rich-recommendation'):
 
 
 def begin(page, lang, nearby=False):
-    prompt = ('推荐附近5家鸡肉河粉，优先送得快，不放香菜，预算80000đ。' if nearby else
+    prompt = ('推荐5家鸡肉河粉，优先离我最近的，不放香菜，预算80000đ。' if nearby else
               '推荐5家鸡肉河粉，不放香菜，含配送预算80000đ。') if lang == 'zh' else (
-              'Gợi ý 5 quán phở gà gần đây, ưu tiên giao nhanh, không rau mùi, ngân sách 80.000đ.' if nearby else
+              'Gợi ý 5 quán phở gà, ưu tiên gần nhất, không rau mùi, ngân sách 80.000đ.' if nearby else
               'Gợi ý 5 quán phở gà, không rau mùi, ngân sách 80.000đ gồm giao hàng.')
     page.locator('.native-home-query').fill(prompt)
     page.locator('.ios-home-search-submit').click()

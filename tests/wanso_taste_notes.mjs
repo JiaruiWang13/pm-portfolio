@@ -37,4 +37,9 @@ check('Vietnamese last preference wins without accents', 'du duong, da binh thuo
 check('Vietnamese later negatives replace earlier permission', 'Thêm rau mùi, cay bình thường, đường bình thường, đá bình thường. Không thêm rau mùi, không cay, không đường, không đá.', ['Không rau mùi','Không cay','Không đường','Không đá'], false);
 check('Vietnamese reduce spice naturally', 'Không cay. Bớt cay và không rau mùi nhé.', ['Không rau mùi','Ít cay'], false);
 check('cross-language history retains chronological updates', '不放香菜，少糖去冰。Có rau mùi, 100% đường, đá bình thường.', ['可以放香菜','全糖','正常冰']);
+check('cooking requests remain explicit without asserting delivery', '少油少盐，清淡一点，辣椒另放', ['少油','少盐','清淡口味','辣椒另放']);
+check('later standard seasoning replaces former restrictions', '少油少盐，清淡，辣椒另放。现在正常油量，盐量正常，不用清淡，辣椒正常加入。', ['正常油量','正常盐量','正常调味','辣椒照常加入']);
+check('Vietnamese cooking requests survive followups', 'Ít dầu, ít muối, vị thanh đạm, ớt để riêng. So giá hai nền tảng.', ['Ít dầu','Ít muối','Vị thanh đạm','Ớt để riêng'], false);
+check('Vietnamese no oil must not fabricate no ice', 'Không dầu, không thêm muối.', ['Không thêm dầu','Không thêm muối'], false);
+check('Vietnamese cooking defaults replace prior requests', 'Ít dầu, ít muối, thanh đạm, ớt để riêng. Dầu bình thường, muối bình thường, không cần thanh đạm, ớt cho chung.', ['Lượng dầu bình thường','Lượng muối bình thường','Nêm bình thường','Ớt cho chung'], false);
 console.log(`${checks} taste-note regression checks passed.`);

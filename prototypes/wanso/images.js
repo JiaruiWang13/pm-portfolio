@@ -1,86 +1,86 @@
 'use strict';
 
-// Photographs illustrate cuisine, not demo merchants. Plain bread and red broth are
-// excluded from chicken-sandwich and clear-soup listings; shared photos are deduplicated by the selector.
+// Source-verified photographs illustrate cuisine, not merchants or fulfilled custom requests.
+// Unverified proteins, mismatched noodles and brewing equipment use existing dish illustrations.
 window.wansoImages = {
   "demo-1": "../../assets/wanso/catalog/pho-03.webp",
-  "demo-2": "../../assets/wanso/catalog/mixed-02.webp",
+  "demo-2": "../../assets/wanso/catalog/illustration-018.svg",
   "demo-3": "../../assets/wanso/catalog/rice-10.webp",
-  "demo-4": "../../assets/wanso/catalog/banh-07.webp",
+  "demo-4": "../../assets/wanso/catalog/illustration-092.svg",
   "demo-5": "../../assets/wanso/catalog/veggie-01.webp",
   "demo-6": "../../assets/wanso/catalog/coffee-02.webp",
   "demo-7": "../../assets/wanso/catalog/tea-06.webp",
-  "demo-8": "../../assets/wanso/catalog/bun-02.webp",
+  "demo-8": "../../assets/wanso/catalog/illustration-016.svg",
   "demo-9": "../../assets/wanso/catalog/pho-08.webp",
-  "demo-10": "../../assets/wanso/catalog/mixed-01.webp",
+  "demo-10": "../../assets/wanso/catalog/illustration-026.svg",
   "demo-11": "../../assets/wanso/catalog/rice-13.webp",
   "demo-12": "../../assets/wanso/catalog/banh-06.webp",
   "demo-13": "../../assets/wanso/catalog/veggie-02.webp",
   "demo-14": "../../assets/wanso/catalog/coffee-06.webp",
   "demo-15": "../../assets/wanso/catalog/tea-20.webp",
-  "demo-16": "../../assets/wanso/catalog/bun-extra-01.webp",
+  "demo-16": "../../assets/wanso/catalog/illustration-024.svg",
   "demo-17": "../../assets/wanso/catalog/pho-02.webp",
-  "demo-18": "../../assets/wanso/catalog/mixed-extra-03.webp",
+  "demo-18": "../../assets/wanso/catalog/illustration-034.svg",
   "demo-19": "../../assets/wanso/catalog/rice-12.webp",
-  "demo-20": "../../assets/wanso/catalog/banh-10.webp",
+  "demo-20": "../../assets/wanso/catalog/illustration-100.svg",
   "demo-21": "../../assets/wanso/catalog/veggie-05.webp",
   "demo-22": "../../assets/wanso/catalog/coffee-03.webp",
   "demo-23": "../../assets/wanso/catalog/tea-18.webp",
   "demo-24": "../../assets/wanso/catalog/illustration-024.svg",
   "demo-25": "../../assets/wanso/catalog/pho-13.webp",
-  "demo-26": "../../assets/wanso/catalog/mixed-extra-02.webp",
+  "demo-26": "../../assets/wanso/catalog/illustration-042.svg",
   "demo-27": "../../assets/wanso/catalog/rice-14.webp",
-  "demo-28": "../../assets/wanso/catalog/banh-03.webp",
+  "demo-28": "../../assets/wanso/catalog/illustration-108.svg",
   "demo-29": "../../assets/wanso/catalog/veggie-15.webp",
   "demo-30": "../../assets/wanso/catalog/coffee-04.webp",
   "demo-31": "../../assets/wanso/catalog/tea-07.webp",
   "demo-32": "../../assets/wanso/catalog/illustration-032.svg",
   "demo-33": "../../assets/wanso/catalog/pho-05.webp",
-  "demo-34": "../../assets/wanso/catalog/mixed-extra-04.webp",
+  "demo-34": "../../assets/wanso/catalog/illustration-050.svg",
   "demo-35": "../../assets/wanso/catalog/rice-07.webp",
   "demo-36": "../../assets/wanso/catalog/banh-04.webp",
   "demo-37": "../../assets/wanso/catalog/veggie-08.webp",
-  "demo-38": "../../assets/wanso/catalog/coffee-08.webp",
+  "demo-38": "../../assets/wanso/catalog/illustration-134.svg",
   "demo-39": "../../assets/wanso/catalog/tea-15.webp",
   "demo-40": "../../assets/wanso/catalog/illustration-040.svg",
   "demo-41": "../../assets/wanso/catalog/pho-01.webp",
   "demo-42": "../../assets/wanso/catalog/illustration-042.svg",
-  "demo-43": "../../assets/wanso/catalog/rice-01.webp",
+  "demo-43": "../../assets/wanso/catalog/rice-10.webp",
   "demo-44": "../../assets/wanso/catalog/banh-11.webp",
-  "demo-45": "../../assets/wanso/catalog/veggie-03.webp",
-  "demo-46": "../../assets/wanso/catalog/coffee-01.webp",
+  "demo-45": "../../assets/wanso/catalog/illustration-117.svg",
+  "demo-46": "../../assets/wanso/catalog/illustration-142.svg",
   "demo-47": "../../assets/wanso/catalog/tea-01.webp",
   "demo-48": "../../assets/wanso/catalog/illustration-048.svg",
   "demo-49": "../../assets/wanso/catalog/pho-06.webp",
   "demo-50": "../../assets/wanso/catalog/illustration-050.svg",
-  "demo-51": "../../assets/wanso/catalog/rice-02.webp",
+  "demo-51": "../../assets/wanso/catalog/rice-12.webp",
   "demo-52": "../../assets/wanso/catalog/banh-06.webp",
   "demo-53": "../../assets/wanso/catalog/veggie-04.webp",
-  "demo-54": "../../assets/wanso/catalog/coffee-09.webp",
+  "demo-54": "../../assets/wanso/catalog/illustration-150.svg",
   "demo-55": "../../assets/wanso/catalog/tea-02.webp",
   "demo-56": "../../assets/wanso/catalog/illustration-056.svg",
   "demo-57": "../../assets/wanso/catalog/pho-06.webp",
   "demo-58": "../../assets/wanso/catalog/illustration-058.svg",
-  "demo-59": "../../assets/wanso/catalog/rice-03.webp",
+  "demo-59": "../../assets/wanso/catalog/rice-13.webp",
   "demo-60": "../../assets/wanso/catalog/banh-04.webp",
   "demo-61": "../../assets/wanso/catalog/veggie-06.webp",
-  "demo-62": "../../assets/wanso/catalog/coffee-10.webp",
+  "demo-62": "../../assets/wanso/catalog/illustration-158.svg",
   "demo-63": "../../assets/wanso/catalog/tea-03.webp",
   "demo-64": "../../assets/wanso/catalog/illustration-064.svg",
   "demo-65": "../../assets/wanso/catalog/pho-12.webp",
   "demo-66": "../../assets/wanso/catalog/illustration-066.svg",
-  "demo-67": "../../assets/wanso/catalog/rice-04.webp",
-  "demo-68": "../../assets/wanso/catalog/banh-07.webp",
+  "demo-67": "../../assets/wanso/catalog/rice-14.webp",
+  "demo-68": "../../assets/wanso/catalog/illustration-116.svg",
   "demo-69": "../../assets/wanso/catalog/veggie-07.webp",
-  "demo-70": "../../assets/wanso/catalog/coffee-11.webp",
+  "demo-70": "../../assets/wanso/catalog/illustration-134.svg",
   "demo-71": "../../assets/wanso/catalog/tea-04.webp",
   "demo-72": "../../assets/wanso/catalog/illustration-072.svg",
   "demo-73": "../../assets/wanso/catalog/pho-10.webp",
   "demo-74": "../../assets/wanso/catalog/illustration-074.svg",
   "demo-75": "../../assets/wanso/catalog/rice-05.webp",
-  "demo-76": "../../assets/wanso/catalog/banh-10.webp",
+  "demo-76": "../../assets/wanso/catalog/illustration-124.svg",
   "demo-77": "../../assets/wanso/catalog/veggie-10.webp",
-  "demo-78": "../../assets/wanso/catalog/coffee-12.webp",
+  "demo-78": "../../assets/wanso/catalog/illustration-142.svg",
   "demo-79": "../../assets/wanso/catalog/tea-05.webp",
   "demo-80": "../../assets/wanso/catalog/illustration-080.svg",
   "demo-81": "../../assets/wanso/catalog/pho-05.webp",
@@ -88,15 +88,15 @@ window.wansoImages = {
   "demo-83": "../../assets/wanso/catalog/rice-06.webp",
   "demo-84": "../../assets/wanso/catalog/banh-11.webp",
   "demo-85": "../../assets/wanso/catalog/veggie-11.webp",
-  "demo-86": "../../assets/wanso/catalog/coffee-13.webp",
+  "demo-86": "../../assets/wanso/catalog/illustration-150.svg",
   "demo-87": "../../assets/wanso/catalog/tea-08.webp",
   "demo-88": "../../assets/wanso/catalog/illustration-088.svg",
   "demo-89": "../../assets/wanso/catalog/pho-12.webp",
   "demo-90": "../../assets/wanso/catalog/illustration-090.svg",
   "demo-91": "../../assets/wanso/catalog/rice-08.webp",
   "demo-92": "../../assets/wanso/catalog/illustration-092.svg",
-  "demo-93": "../../assets/wanso/catalog/veggie-12.webp",
-  "demo-94": "../../assets/wanso/catalog/coffee-14.webp",
+  "demo-93": "../../assets/wanso/catalog/illustration-125.svg",
+  "demo-94": "../../assets/wanso/catalog/illustration-158.svg",
   "demo-95": "../../assets/wanso/catalog/tea-09.webp",
   "demo-96": "../../assets/wanso/catalog/illustration-096.svg",
   "demo-97": "../../assets/wanso/catalog/pho-14.webp",
@@ -104,7 +104,7 @@ window.wansoImages = {
   "demo-99": "../../assets/wanso/catalog/rice-09.webp",
   "demo-100": "../../assets/wanso/catalog/illustration-100.svg",
   "demo-101": "../../assets/wanso/catalog/veggie-13.webp",
-  "demo-102": "../../assets/wanso/catalog/coffee-16.webp",
+  "demo-102": "../../assets/wanso/catalog/illustration-134.svg",
   "demo-103": "../../assets/wanso/catalog/tea-10.webp",
   "demo-104": "../../assets/wanso/catalog/illustration-104.svg",
   "demo-105": "../../assets/wanso/catalog/pho-16.webp",
@@ -120,7 +120,7 @@ window.wansoImages = {
   "demo-115": "../../assets/wanso/catalog/rice-15.webp",
   "demo-116": "../../assets/wanso/catalog/illustration-116.svg",
   "demo-117": "../../assets/wanso/catalog/illustration-117.svg",
-  "demo-118": "../../assets/wanso/catalog/coffee-19.webp",
+  "demo-118": "../../assets/wanso/catalog/illustration-142.svg",
   "demo-119": "../../assets/wanso/catalog/tea-13.webp",
   "demo-120": "../../assets/wanso/catalog/illustration-120.svg",
   "demo-121": "../../assets/wanso/catalog/pho-18.webp",
@@ -128,7 +128,7 @@ window.wansoImages = {
   "demo-123": "../../assets/wanso/catalog/rice-16.webp",
   "demo-124": "../../assets/wanso/catalog/illustration-124.svg",
   "demo-125": "../../assets/wanso/catalog/illustration-125.svg",
-  "demo-126": "../../assets/wanso/catalog/coffee-20.webp",
+  "demo-126": "../../assets/wanso/catalog/illustration-150.svg",
   "demo-127": "../../assets/wanso/catalog/tea-14.webp",
   "demo-128": "../../assets/wanso/catalog/illustration-128.svg",
   "demo-129": "../../assets/wanso/catalog/pho-19.webp",
@@ -289,8 +289,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-2": {
-    "kind": "photo",
-    "alt": "Phở gà trộn — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Phở gà trộn — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-3": {
@@ -299,8 +299,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-4": {
-    "kind": "photo",
-    "alt": "Bánh mì Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Bánh mì gà — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-5": {
@@ -310,7 +310,7 @@ window.wansoImageInfo = {
   },
   "demo-6": {
     "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "alt": "Cà phê sữa — ảnh đồ uống",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-7": {
@@ -319,8 +319,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-8": {
-    "kind": "photo",
-    "alt": "Bún gà — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Bún gà — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-9": {
@@ -329,8 +329,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-10": {
-    "kind": "photo",
-    "alt": "Phở gà trộn — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Phở gà trộn — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-11": {
@@ -350,7 +350,7 @@ window.wansoImageInfo = {
   },
   "demo-14": {
     "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "alt": "Cà phê sữa — ảnh đồ uống",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-15": {
@@ -359,8 +359,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-16": {
-    "kind": "photo",
-    "alt": "Bún gà nước — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Bún gà — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-17": {
@@ -369,8 +369,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-18": {
-    "kind": "photo",
-    "alt": "Phở gà trộn — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Phở gà trộn — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-19": {
@@ -379,8 +379,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-20": {
-    "kind": "photo",
-    "alt": "Bánh mì Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Bánh mì gà — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-21": {
@@ -390,7 +390,7 @@ window.wansoImageInfo = {
   },
   "demo-22": {
     "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "alt": "Cà phê sữa — ảnh đồ uống",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-23": {
@@ -409,8 +409,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-26": {
-    "kind": "photo",
-    "alt": "Phở gà trộn — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Phở gà trộn — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-27": {
@@ -419,8 +419,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-28": {
-    "kind": "photo",
-    "alt": "Bánh mì Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Bánh mì gà — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-29": {
@@ -430,7 +430,7 @@ window.wansoImageInfo = {
   },
   "demo-30": {
     "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "alt": "Cà phê sữa — ảnh đồ uống",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-31": {
@@ -449,8 +449,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-34": {
-    "kind": "photo",
-    "alt": "Phở gà trộn — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Phở gà trộn — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-35": {
@@ -469,8 +469,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-38": {
-    "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Cà phê sữa — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-39": {
@@ -504,13 +504,13 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-45": {
-    "kind": "photo",
-    "alt": "Đậu phụ và rau củ — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Đậu phụ và rau củ — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-46": {
-    "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Cà phê sữa — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-47": {
@@ -549,8 +549,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-54": {
-    "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Cà phê sữa — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-55": {
@@ -589,8 +589,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-62": {
-    "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Cà phê sữa — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-63": {
@@ -619,8 +619,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-68": {
-    "kind": "photo",
-    "alt": "Bánh mì Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Bánh mì gà — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-69": {
@@ -629,8 +629,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-70": {
-    "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Cà phê sữa — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-71": {
@@ -659,8 +659,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-76": {
-    "kind": "photo",
-    "alt": "Bánh mì Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Bánh mì gà — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-77": {
@@ -669,8 +669,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-78": {
-    "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Cà phê sữa — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-79": {
@@ -709,8 +709,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-86": {
-    "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Cà phê sữa — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-87": {
@@ -744,13 +744,13 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-93": {
-    "kind": "photo",
-    "alt": "Đậu phụ và rau củ — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Đậu phụ và rau củ — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-94": {
-    "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Cà phê sữa — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-95": {
@@ -789,8 +789,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-102": {
-    "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Cà phê sữa — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-103": {
@@ -830,7 +830,7 @@ window.wansoImageInfo = {
   },
   "demo-110": {
     "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "alt": "Cà phê sữa — ảnh đồ uống",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-111": {
@@ -869,8 +869,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-118": {
-    "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Cà phê sữa — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-119": {
@@ -909,8 +909,8 @@ window.wansoImageInfo = {
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-126": {
-    "kind": "photo",
-    "alt": "Cà phê Việt Nam — ảnh món ăn",
+    "kind": "illustration",
+    "alt": "Cà phê sữa — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-127": {
@@ -950,7 +950,7 @@ window.wansoImageInfo = {
   },
   "demo-134": {
     "kind": "illustration",
-    "alt": "Cà phê Việt Nam — tranh minh họa",
+    "alt": "Cà phê sữa — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-135": {
@@ -990,7 +990,7 @@ window.wansoImageInfo = {
   },
   "demo-142": {
     "kind": "illustration",
-    "alt": "Cà phê Việt Nam — tranh minh họa",
+    "alt": "Cà phê sữa — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-143": {
@@ -1030,7 +1030,7 @@ window.wansoImageInfo = {
   },
   "demo-150": {
     "kind": "illustration",
-    "alt": "Cà phê Việt Nam — tranh minh họa",
+    "alt": "Cà phê sữa — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-151": {
@@ -1070,7 +1070,7 @@ window.wansoImageInfo = {
   },
   "demo-158": {
     "kind": "illustration",
-    "alt": "Cà phê Việt Nam — tranh minh họa",
+    "alt": "Cà phê sữa — tranh minh họa",
     "credit": "../../assets/wanso/catalog/credits.html"
   },
   "demo-159": {

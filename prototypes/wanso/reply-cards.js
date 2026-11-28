@@ -39,6 +39,14 @@ window.wansoReplyCards = (() => {
     return Object.keys(store.platforms || {}).map(key => ({key, offer:window.wansoNative.offerFor(store, key, request)}));
   }
   const rankedOffers = entries => [...entries].sort((a, b) => a.offer.total - b.offer.total);
+  function budgetNotice(request, total) {
+    const budget = window.wansoNative.criteria(request).budget;
+    if (total <= budget) return null;
+    const notice = node('div', 'reply-price-insight reply-budget-note');
+    notice.dataset.overBudget = total - budget;
+    notice.append(node('strong', '', say(`超出预算 ${money(total - budget)}`, `Vượt ngân sách ${money(total - budget)}`)), node('p', '', say(`当前预算 ${money(budget)}；此报价尚不满足预算，保留原条件供你调整。`, `Ngân sách hiện tại ${money(budget)}. Giá này chưa đáp ứng ngân sách; các điều kiện đã chọn vẫn được giữ.`)));
+    return notice;
+  }
   function dishLine(store, quantity) {
     return translated(store.dish) + ' · ' + say(`${quantity} 份`, `${quantity} phần`);
   }
@@ -50,7 +58,7 @@ window.wansoReplyCards = (() => {
   }
   function platformTile(entry, best, tied) {
     const {key, offer} = entry;
-    const tile = node('div', 'reply-platform' + (best ? ' is-best' : ''));
+    const tile = node('div', 'reply-platform' + (tied ? ' is-tied' : best ? ' is-best' : ''));
     tile.dataset.platform = key;
     tile.dataset.total = offer.total;
     tile.append(node('span', 'reply-platform-name', platformName(key, offer)), node('strong', 'reply-platform-total', money(offer.total)));
@@ -138,6 +146,8 @@ window.wansoReplyCards = (() => {
     const platforms = node('div', 'reply-platforms');
     platforms.append(...entries.map(entry => platformTile(entry, entry.key === best.key, !!other && saving === 0)));
     card.append(platforms);
+    const budget = budgetNotice(request, best.offer.total);
+    if (budget) card.append(budget);
     if (other) {
       const insight = node('div', 'reply-price-insight');
       const title = saving ? say(`${platformName(best.key, best.offer)} 少付 ${money(saving)}`, `${platformName(best.key, best.offer)} tiết kiệm ${money(saving)}`) : say('双平台最终实付相同', 'Cùng tổng tiền sau ưu đãi');
@@ -146,7 +156,9 @@ window.wansoReplyCards = (() => {
     }
     card.append(ledger(entries));
     const actions = node('div', 'reply-card-actions');
-    actions.append(button(say('查看店铺', 'Xem quán'), 'reply-secondary', () => open('catalogStore', {id:store.id, request, section:'.native-store-platforms'})), button(say('查看费用', 'Xem đơn'), 'reply-primary', () => open('catalogOrder', {id:store.id, platform:best.key, request})));
+    actions.append(button(say('查看店铺', 'Xem quán'), 'reply-secondary', () => open('catalogStore', {id:store.id, request, section:'.native-store-platforms'})), button(say('查看费用', 'Xem đơn'), 'reply-primary', () => other && saving === 0
+      ? open('catalogStore', {id:store.id, request, section:'.native-store-platforms'})
+      : open('catalogOrder', {id:store.id, platform:best.key, request})));
     card.append(actions);
     return card;
   }
@@ -171,9 +183,27 @@ window.wansoReplyCards = (() => {
         [/正常糖|标准糖|正常甜(?:度)?|糖(?:量|度)正常|duong (?:binh thuong|nhu cu)|(?:do )?ngot binh thuong/g, ['正常糖', 'Đường bình thường']]
       ],
       [
-        [/去冰|无冰|免冰|不加冰|不放冰|不要冰|khong (?:them |cho )?da|bo da/g, ['去冰', 'Không đá']],
-        [/少冰|微冰|少(?:放|加)冰|(?:it|bot|giam) da/g, ['少冰', 'Ít đá']],
+        [/去冰|无冰|免冰|不加冰|不放冰|不要冰|khong (?:them |cho )?da\b|bo da\b/g, ['去冰', 'Không đá']],
+        [/少冰|微冰|少(?:放|加)冰|(?:it|bot|giam) da\b/g, ['少冰', 'Ít đá']],
         [/正常冰|标准冰|正常(?:加|放)冰|冰(?:量)?正常|照常(?:加|放)冰|da (?:binh thuong|nhu cu)/g, ['正常冰', 'Đá bình thường']]
+      ],
+      [
+        [/无油|不(?:加|放|要)油|khong (?:them |cho )?dau(?: mo)?/g, ['不加油', 'Không thêm dầu']],
+        [/少油|低油|少(?:放|加)油|(?:it|bot|giam) dau(?: mo)?/g, ['少油', 'Ít dầu']],
+        [/正常(?:加|放)?油|油量正常|dau(?: mo)? (?:binh thuong|nhu cu)/g, ['正常油量', 'Lượng dầu bình thường']]
+      ],
+      [
+        [/无盐|不(?:加|放|要)盐|khong (?:them |cho )?muoi/g, ['不加盐', 'Không thêm muối']],
+        [/少盐|低盐|少(?:放|加)盐|(?:it|bot|giam) muoi/g, ['少盐', 'Ít muối']],
+        [/正常(?:加|放)?盐|盐量正常|muoi (?:binh thuong|nhu cu)/g, ['正常盐量', 'Lượng muối bình thường']]
+      ],
+      [
+        [/清淡|thanh dam|nhe vi/g, ['清淡口味', 'Vị thanh đạm']],
+        [/不用清淡|不必清淡|正常调味|khong can (?:thanh dam|nhe vi)|nem (?:binh thuong|nhu cu)/g, ['正常调味', 'Nêm bình thường']]
+      ],
+      [
+        [/辣椒(?:请)?(?:另放|单放|分装)|(?:另放|单放|分装)辣椒|ot (?:de |cho )?rieng|de ot rieng/g, ['辣椒另放', 'Ớt để riêng']],
+        [/辣椒(?:不要|不用|不必)(?:另放|单放|分装)|辣椒(?:正常|照常)(?:加|放)(?:入)?|khong (?:can )?(?:de )?ot rieng|ot (?:khong de rieng|cho chung)/g, ['辣椒照常加入', 'Ớt cho chung']]
       ]
     ];
     return groups.flatMap(rules => {
@@ -185,10 +215,13 @@ window.wansoReplyCards = (() => {
   function decision({stores, request, open}) {
     const store = stores[0];
     const [best, other] = rankedOffers(offersFor(store, request));
+    const tied = other?.offer.total === best.offer.total;
+    const budget = budgetNotice(request, best.offer.total);
     const card = node('section', 'reply-card reply-decision');
     card.dataset.storeId = store.id;
     card.dataset.quantity = best.offer.quantity;
-    storeHeader(card, store, best.offer.quantity, say('收好这份选餐方案', 'Lựa chọn cho bữa ăn này'));
+    storeHeader(card, store, best.offer.quantity, budget ? say('待调整的选餐方案', 'Lựa chọn cần điều chỉnh ngân sách') : say('收好这份选餐方案', 'Lựa chọn cho bữa ăn này'));
+    if (budget) card.append(budget);
     if (store.tags?.length) {
       const tags = node('div', 'reply-decision-tags');
       store.tags.slice(0, 3).forEach(tag => tags.append(node('span', '', translated(tag))));
@@ -197,16 +230,22 @@ window.wansoReplyCards = (() => {
     const notes = tasteNotes(request);
     if (notes.length) {
       const note = node('div', 'reply-taste-note');
-      note.append(node('strong', '', say('口味要求', 'Khẩu vị đã chọn')), node('span', '', notes.join(' · ')));
+      note.append(node('strong', '', say('用餐备注 · 待店家确认', 'Ghi chú · Cần quán xác nhận')), node('span', '', notes.join(' · ')));
       card.append(note);
     }
-    const chosen = node('div', 'reply-chosen-offer reply-platform');
-    chosen.dataset.platform = best.key;
-    chosen.dataset.total = best.offer.total;
-    const label = node('div', 'reply-chosen-label');
-    label.append(node('span', 'reply-platform-name', platformName(best.key, best.offer)), node('small', '', other?.offer.total === best.offer.total ? say('双平台同价 · 含配送', 'Hai nền tảng cùng giá · Gồm phí giao') : say('已计入优惠与配送费', 'Đã tính ưu đãi & phí giao')));
-    chosen.append(label, node('strong', 'reply-platform-total', money(best.offer.total)));
-    card.append(chosen);
+    if (tied) {
+      const platforms = node('div', 'reply-platforms');
+      platforms.append(platformTile(best, false, true), platformTile(other, false, true));
+      card.append(platforms);
+    } else {
+      const chosen = node('div', 'reply-chosen-offer reply-platform');
+      chosen.dataset.platform = best.key;
+      chosen.dataset.total = best.offer.total;
+      const label = node('div', 'reply-chosen-label');
+      label.append(node('span', 'reply-platform-name', platformName(best.key, best.offer)), node('small', '', say('已计入优惠与配送费', 'Đã tính ưu đãi & phí giao')));
+      chosen.append(label, node('strong', 'reply-platform-total', money(best.offer.total)));
+      card.append(chosen);
+    }
     const actions = node('div', 'reply-card-actions reply-decision-actions');
     actions.append(button(say('查看菜单', 'Xem thực đơn'), 'reply-primary', () => open('catalogStore', {id:store.id, request, section:'.native-store-menu'})), button(say('分享', 'Chia sẻ'), 'reply-secondary', () => open('catalogShare', {id:store.id, request}), 'share'));
     card.append(actions);
@@ -241,13 +280,15 @@ window.wansoReplyCards = (() => {
       content.append(detail, node('p', 'reply-ranking-dish', translated(store.dish)));
       const prices = node('div', 'reply-ranking-prices');
       entries.forEach(({key, offer}) => {
-        const price = node('div', 'reply-platform' + (byPlatform && tied ? ' is-tied' : key === best.key ? ' is-best' : ''));
+        const price = node('div', 'reply-platform' + (tied ? ' is-tied' : key === best.key ? ' is-best' : ''));
         price.dataset.platform = key;
         price.dataset.total = offer.total;
         price.append(node('span', 'reply-platform-name', platformName(key, offer)), node('strong', 'reply-platform-total', money(offer.total)));
         prices.append(price);
       });
       content.append(prices);
+      const budget = budgetNotice(request, best.offer.total);
+      if (budget) content.append(budget);
       if (byPlatform) {
         const result = node('p', 'reply-platform-result');
         const conclusion = ordered.length < 2

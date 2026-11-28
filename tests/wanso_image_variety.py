@@ -1,6 +1,6 @@
 """Cross-page imagery is varied, while the same restaurant and conversation stay stable."""
 from hashlib import sha256
-import json, os
+import io, json, os
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright, expect
@@ -25,7 +25,10 @@ def loaded_photos(locator):
         actual.append(source)
     return actual
 def hash_photo(src):
-    with Image.open((ROOT/'prototypes/wanso'/src).resolve()) as image:
+    path=(ROOT/'prototypes/wanso'/src).resolve()
+    if path.suffix=='.svg':
+        return sha256(path.read_bytes()).hexdigest()
+    with Image.open(path) as image:
         return sha256(image.convert('RGB').resize((128,128)).tobytes()).hexdigest()
 def photo_meta(page,src):
     return page.evaluate('(src)=>{const s=window.wansoCatalog.find(s=>s.image===src);return {id:s.id,kind:s.imageKind,key:s.key,scene:s.imageScene||s.image};}',src)
@@ -47,15 +50,23 @@ with sync_playwright() as p:
         chat_loaded=loaded_photos(page.locator('.rich-chat-rail').first.locator('img'))
         first15=home+explore+chat
         assert len(set(map(hash_photo,first15)))==15,'different URLs must not hide duplicate photo files'
-        assert all(photo_meta(page,src)['kind']=='photo' for src in first15)
+        assert all(photo_meta(page,src)['kind'] in ['photo','illustration'] for src in first15)
         assert len({photo_meta(page,src)['scene'] for src in first15})==15,'alternate angles of one meal must not pass as fresh imagery'
         assert len(set(map(hash_photo,home_loaded+explore_loaded+chat_loaded)))==15,'loaded card variants must remain distinct'
-        assert all('/thumbs/' in src for src in home_loaded+explore_loaded+chat_loaded)
+        assert all('/thumbs/' in src or src.endswith('.svg') for src in home_loaded+explore_loaded+chat_loaded)
         if width==1440:
             montage=Image.new('RGB',(1100,450),'white')
+            preview=context.new_page()
             for i,src in enumerate(first15):
-                img=Image.open((ROOT/'prototypes/wanso'/src).resolve()).convert('RGB');img.thumbnail((220,150))
+                if src.endswith('.svg'):
+                    preview.set_content(f'<img style="width:220px;height:150px" src="{BASE}assets/wanso/catalog/{Path(src).name}">')
+                    preview.wait_for_function('document.images[0].complete&&document.images[0].naturalWidth>0')
+                    img=Image.open(io.BytesIO(preview.locator('img').screenshot())).convert('RGB')
+                else:
+                    img=Image.open((ROOT/'prototypes/wanso'/src).resolve()).convert('RGB')
+                img.thumbnail((220,150))
                 montage.paste(img,((i%5)*220,(i//5)*150))
+            preview.close()
             montage.save(OUT/'cross-page-15.jpg')
         ids=lambda rail:rail.locator('[data-store-id]').evaluate_all('(nodes)=>nodes.map(n=>n.dataset.storeId)')
         first=ids(page.locator('.rich-chat-rail').first)
@@ -76,18 +87,18 @@ with sync_playwright() as p:
         assert photos(page.locator('.rich-home-card img'))==home,'home reshuffled without an explicit refresh'
         page.evaluate("location.hash='explore'");expect(page.locator('.ios-explore-store')).to_have_count(5)
         assert photos(page.locator('.ios-explore-store img'))==explore,'explore reshuffled on return'
-        checks.append(f'{width}: 15 unique photographic files across three surfaces; detail/return keep identity; fee follow-ups retain a previous store without repeating photos')
+        checks.append(f'{width}: 15 unique image assets across three surfaces; detail/return keep identity; fee follow-ups retain a previous store without repeating photos')
         page.evaluate("location.hash='home'");expect(page.locator('.rich-home-card')).to_have_count(5)
         refreshed=[]
         for i in range(7):
             page.get_by_role('button',name='Đổi quán Wanso tuyển chọn',exact=True).click()
             batch=photos(page.locator('.rich-home-card img'));assert len(batch)==5
             assert len(set(batch))==5
-            assert all(photo_meta(page,src)['kind']=='photo' for src in batch)
+            assert all(photo_meta(page,src)['kind'] in ['photo','illustration'] for src in batch)
             refreshed+=batch
         assert len(set(map(hash_photo,refreshed)))==35
         assert not set(first15)&set(refreshed),'fresh batches reused an already displayed photo before pool exhaustion'
-        checks.append(f'{width}: seven refreshes show 35 additional distinct photo files without reusing initial pages')
+        checks.append(f'{width}: seven refreshes show 35 additional distinct image assets without reusing initial pages')
         # Constraints still apply even when a page has already shown many images.
         result=page.evaluate('''() => {
           const tests=['Muốn ăn phở gà nước nóng, không rau mùi, cả ship dưới 80.000đ','Muốn ăn bún gà, cả ship dưới 80.000đ','Muốn ăn phở trộn, cả ship dưới 80.000đ','Muốn ăn chay, không thịt gà, cả ship dưới 80.000đ'];
