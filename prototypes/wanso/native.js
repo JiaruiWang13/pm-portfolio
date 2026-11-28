@@ -464,16 +464,39 @@ Vuốt ngang để xem lý do gợi ý từng quán; mở quán để xem thực
     const requests=[query];
     const reveal=node=>scroller.scrollTo({top:scroller.scrollTop+node.getBoundingClientRect().top-scroller.getBoundingClientRect().top,behavior:reducedMotion()?'instant':'smooth'});
     let busy=false,candidateStores=[],focusedStore;
+    let send,input,composer,nextQuestionRow,latestFollowups=[];
+    function followupButton(suggestion,className='reply-followup') {
+      const action=button(suggestion.label,className,()=>submitPrompt(suggestion.prompt,{preserveDraft:true,storeId:suggestion.storeId,candidateIds:suggestion.candidateIds}));
+      action.dataset.followup=suggestion.key;
+      action.setAttribute('aria-label',suggestion.prompt);
+      if(suggestion.storeId)action.dataset.followupStoreId=suggestion.storeId;
+      if(suggestion.candidateIds)action.dataset.candidateIds=JSON.stringify(suggestion.candidateIds);
+      action.disabled=busy;
+      return action;
+    }
+    function updateNextQuestion() {
+      if(!nextQuestionRow)return;
+      nextQuestionRow.replaceChildren();
+      nextQuestionRow.hidden=!latestFollowups.length;
+      if(latestFollowups.length)nextQuestionRow.append(element('span','chat-next-label',window.wansoI18n?.chinese?'继续问':'Hỏi tiếp'),followupButton(latestFollowups[0],'chat-next-question'));
+      requestAnimationFrame(()=>window.wansoControls.resizeTextarea(input));
+    }
+    function setBusy(value) {
+      busy=value;
+      for(const action of layer.querySelectorAll('[data-followup],.reply-context-choice'))action.disabled=value;
+      if(send)send.disabled=value||!input.value.trim();
+    }
     const shownScenes=new Set(imageLastSeen.keys());
     scroller.addEventListener('click',event=>{
       const id=event.target.closest('[data-store-id]')?.dataset.storeId;
       if(id)focusedStore=window.wansoCatalog.find(store=>store.id===id)||focusedStore;
     });
-    const appendRound=(prompt,animate=false)=>{
+    const appendRound=(prompt,animate=false,storeId)=>{
       scroller.append(element('p','ios-user-message',prompt));
       const appendAnswer=()=>{
         const joined=requests.join('。');activeRequest=joined;
-        const references=restaurantReferences(prompt,candidateStores);
+        const boundStore=storeId?window.wansoCatalog.find(store=>store.id===storeId):undefined;
+        const references=boundStore?{stores:[boundStore],invalid:false}:restaurantReferences(prompt,candidateStores);
         const reference=references.stores.length===1?references.stores[0]:undefined;
         const current=criteria(prompt),previous=criteria(requests.slice(0,-1).join('。'));
         const combined=criteria(joined),conflict=reference&&!foodMatches(reference,combined);
@@ -548,22 +571,30 @@ Vuốt ngang để xem lý do gợi ý từng quán; mở quán để xem thực
             ? window.wansoI18n?.chinese?`比较${t(store.name)}这家店的两个平台，哪个更便宜？`:`So sánh hai nền tảng cho ${store.name}, bên nào rẻ hơn?`
             : window.wansoI18n?.chinese?`选择${t(store.name)}这家店，帮我确认菜品。`:`Chọn ${store.name}, xác nhận món giúp mình.`))));
           else if(stores.length)choices.append(button(window.wansoI18n?.chinese?'比较这些店的新总价':'So tổng tiền mới của các quán','reply-context-choice',()=>submitPrompt(window.wansoI18n?.chinese?'这些店哪家总价最低？':'Quán nào có tổng giá thấp nhất?')));
-          choices.append(button(window.wansoI18n?.chinese?'补充想吃什么，先找餐厅':'Nhập món muốn ăn để tìm quán','reply-context-choice',()=>{input.value='';input.placeholder=window.wansoI18n?.chinese?'想吃什么、预算多少？':'Bạn muốn ăn gì, ngân sách bao nhiêu?';input.focus();}));
+          choices.append(button(window.wansoI18n?.chinese?'补充想吃什么，先找餐厅':'Nhập món muốn ăn để tìm quán','reply-context-choice',()=>{input.placeholder=window.wansoI18n?.chinese?'想吃什么、预算多少？':'Bạn muốn ăn gì, ngân sách bao nhiêu?';input.focus();}));
           content.append(choices);
         }
         const actions=element('div','ios-reply-actions');
         const copy=button('⧉ Sao chép','',async()=>{try{await navigator.clipboard.writeText(text+'\n'+[...content.querySelectorAll('.reply-comparison,.reply-decision,.reply-ranking')].map(node=>node.innerText).join('\n'));copy.textContent=t('Đã sao chép');}catch{open('share');}});
         const useful=button('👍 Hữu ích','',()=>{useful.setAttribute('aria-pressed',String(useful.getAttribute('aria-pressed')!=='true'));});
         useful.setAttribute('aria-pressed','false');actions.append(copy,useful,button('Góp ý','',()=>open('feedback')));
-        content.append(actions);reply.append(avatar,content);scroller.append(reply);
-        busy=false;
+        content.append(actions);
+        latestFollowups=window.wansoReplyCards.followups({kind,stores,request:joined,candidates:candidateStores});
+        if(latestFollowups.length) {
+          const suggestions=element('section','reply-followups');
+          suggestions.setAttribute('aria-label',window.wansoI18n?.chinese?'继续追问':'Câu hỏi tiếp theo');
+          suggestions.append(element('p','reply-followups-title',window.wansoI18n?.chinese?'接下来，还可以这样问':'Bạn có thể hỏi tiếp'));
+          suggestions.append(...latestFollowups.map(suggestion=>followupButton(suggestion)));
+          content.append(suggestions);
+        }
+        reply.append(avatar,content);scroller.append(reply);
+        updateNextQuestion();setBusy(false);
         if(animate)reveal(reply);
         if(send) send.disabled=!input.value.trim();
       };
-      if(animate){busy=true;stepPanel(scroller,panel=>{panel.remove();appendAnswer();},{compact:true,request:prompt,onCancel:()=>{busy=false;scroller.append(element('p','rich-thread-label','Lượt hỏi này đã tạm dừng. Bạn có thể gửi lại.'));if(send)send.disabled=!input.value.trim();}});reveal(scroller.lastElementChild);}
+      if(animate){setBusy(true);stepPanel(scroller,panel=>{panel.remove();appendAnswer();},{compact:true,request:prompt,onCancel:()=>{setBusy(false);scroller.append(element('p','rich-thread-label','Lượt hỏi này đã tạm dừng. Bạn có thể gửi lại.'));}});reveal(scroller.lastElementChild);}
       else appendAnswer();
     };
-    let send,input;
     scroller.append(element('p','rich-thread-label','Chọn món · So giá · Chốt khẩu vị'));
     appendRound(query);
     if(demoConversation&&candidateStores.length) {
@@ -572,7 +603,9 @@ Vuốt ngang để xem lý do gợi ý từng quán; mở quán để xem thực
         : ['So sánh hai nền tảng cho quán thứ nhất, bên nào rẻ hơn khi gồm phí giao?','Chọn quán thứ nhất, giữ các yêu cầu khẩu vị ở trên và xác nhận giúp mình.'];
       followups.forEach(prompt=>{requests.push(prompt);appendRound(prompt);});
     }
-    const composer=element('form','ios-composer');
+    composer=element('form','ios-composer has-followups');
+    nextQuestionRow=element('div','chat-next-row');
+    const inputRow=element('div','chat-input-row');
     input=element('textarea');input.rows=1;input.enterKeyHint='enter';input.placeholder=t('Nhắn thêm yêu cầu…');
     input.setAttribute('aria-label',t('Hỏi tiếp'));input.maxLength=300;
     send=element('button','ios-send','➤');send.type='submit';send.disabled=true;send.setAttribute('aria-label',t('Gửi câu hỏi'));
@@ -581,14 +614,17 @@ Vuốt ngang để xem lý do gợi ý từng quán; mở quán để xem thực
     input.addEventListener('keydown',event=>{
       if(event.key==='Enter'&&!event.isComposing&&(event.ctrlKey||event.metaKey)) {event.preventDefault();composer.requestSubmit();}
     });
-    function submitPrompt(text) {
+    function submitPrompt(text,{preserveDraft=false,storeId,candidateIds}={}) {
       text=text.trim();if(!text||busy)return;
-      input.value='';send.disabled=true;resizeComposer();
+      if(candidateIds)candidateStores=candidateIds.map(id=>window.wansoControls.storeFor(id)).filter(Boolean);
+      if(!preserveDraft)input.value='';
+      send.disabled=true;resizeComposer();
       requests.push(text);
-      appendRound(text,true);
+      appendRound(text,true,storeId);
     }
     composer.addEventListener('submit',event=>{event.preventDefault();submitPrompt(input.value);});
-    composer.append(input,send);layer.append(scroller,composer);
+    inputRow.append(input,send);composer.append(nextQuestionRow,inputRow);layer.append(scroller,composer);
+    updateNextQuestion();
     requestAnimationFrame(resizeComposer);
     return scroller;
   }

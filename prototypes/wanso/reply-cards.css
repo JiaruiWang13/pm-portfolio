@@ -103,3 +103,18 @@
 .reply-platform-result>span {min-width:0;}
 
 .reply-clarify-options{display:grid;gap:8px;margin:12px 0;}.reply-context-choice{display:block;width:100%;padding:12px 14px;border:1px solid #c7dbf2;border-radius:12px;background:#f7fbff;color:#285e98;text-align:left;font-family:inherit;font-size:13px;font-weight:600;line-height:1.6;cursor:pointer;overflow-wrap:anywhere;}.reply-context-choice:hover{background:#eaf3ff;}.reply-context-choice:focus-visible{outline:3px solid #7eb3f4;outline-offset:2px;}
+
+/* One visible next question keeps the conversation discoverable on long replies. */
+.reply-followups {display:grid;gap:7px;margin:16px 0 8px;}
+.reply-followups .reply-followups-title {margin:0 0 2px!important;color:#496583;font-size:13px;font-weight:600;line-height:1.6;}
+.reply-followup,.chat-next-question {display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:40px;border:1px solid #c8dcf2;border-radius:12px;padding:9px 12px;background:#f7fbff;color:#285e98;font-family:inherit;font-size:13px;line-height:1.5;text-align:left;cursor:pointer;}
+.reply-followup::after,.chat-next-question::after {content:'↗';flex:none;color:#347bc5;font-size:16px;}
+.reply-followup:hover,.chat-next-question:hover {background:#eaf3ff;border-color:#a9caee;}
+.reply-followup:focus-visible,.chat-next-question:focus-visible {outline:3px solid #7eb3f4;outline-offset:2px;}
+.reply-followup:disabled,.chat-next-question:disabled {opacity:.55;cursor:wait;}
+.ios-composer.has-followups {display:flex;flex-direction:column;gap:6px;padding-top:7px;padding-bottom:7px;border-top:1px solid #dce8f4;}
+.chat-input-row {display:flex;align-items:flex-end;gap:8px;width:100%;min-width:0;}
+.chat-next-row {display:flex;align-items:center;gap:8px;width:100%;min-width:0;}
+.chat-next-row[hidden] {display:none;}
+.chat-next-label {flex:none;color:#506b87;font-size:12px;font-weight:600;}
+.chat-next-question {flex:1;min-height:36px;padding:7px 10px;border-radius:10px;background:linear-gradient(125deg,#eef6ff,#f8fbff);font-weight:600;}

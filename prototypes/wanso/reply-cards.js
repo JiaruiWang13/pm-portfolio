@@ -263,10 +263,58 @@ window.wansoReplyCards = (() => {
     card.append(list);
     return card;
   }
+  function followups({kind, stores = [], request = '', candidates = []} = {}) {
+    const available = stores.filter(store => store?.id && Object.keys(store.platforms || {}).length);
+    const pool = candidates.length ? candidates : available;
+    // Capture identities now: an older reply must keep its own restaurants even
+    // after the user sorts the latest list or asks for another group.
+    const candidateIds = [...new Set(pool.map(store => store?.id).filter(Boolean))];
+    const first = available[0];
+    const compareStore = store => ({
+      key:'compare-store', label:say('看看双平台费用', 'So giá hai nền tảng'), storeId:store.id,
+      prompt:say(`比较${translated(store.name)}这家店的两个平台，哪个含配送更便宜？`, `So sánh hai nền tảng cho ${store.name}, bên nào rẻ hơn khi gồm phí giao?`)
+    });
+    const chooseStore = (store, cheapest = false) => ({
+      key:'choose-store', label:cheapest ? say('选最省的这家', 'Chọn quán rẻ nhất') : say('就选这家店', 'Chọn quán này'), storeId:store.id,
+      prompt:say(`就选这家店：${translated(store.name)}。保留我的预算、份数和口味要求，帮我确认菜品。`, `Chọn quán này: ${store.name}. Giữ nguyên ngân sách, số phần và khẩu vị của mình, xác nhận món giúp mình.`)
+    });
+    const quantity = store => {
+      const current = rankedOffers(offersFor(store, request))[0].offer.quantity;
+      const next = current >= 2 ? 1 : 2;
+      return {
+        key:'quantity', label:say(`改算 ${next} 份`, `Tính ${next} phần`), storeId:store.id,
+        prompt:say(`把${translated(store.name)}这家店改成 ${next} 份，预算和口味要求保持不变，重新比较两个平台的费用。`, `Tính ${next} phần tại ${store.name}, so sánh hai nền tảng; giữ nguyên ngân sách và khẩu vị đã chọn.`)
+      };
+    };
+    const rank = () => ({
+      key:'ranking', label:say('这些店哪家更省', 'Quán nào rẻ nhất?'), candidateIds:[...candidateIds],
+      prompt:say('这些店哪家总价最低？保留当前预算、份数和口味要求，比较含配送的实付金额。', 'Trong các quán này, quán nào có tổng giá thấp nhất? Giữ nguyên ngân sách, số phần và khẩu vị, tính cả phí giao hàng.')
+    });
+    if (kind === 'clarify') return [];
+    if (kind === 'discover') {
+      if (!first) return [];
+      return [
+        {...compareStore(first), label:say('首推店哪个平台省', 'So giá quán đầu tiên')},
+        {key:'all-platforms', label:say('各家在哪个平台省', 'So nền tảng từng quán'), candidateIds:[...candidateIds],
+          prompt:say('这些店分别在哪个平台下单更省？保留原来的预算、份数和口味要求，逐家比较两个平台。', 'Mỗi quán này nên đặt ở nền tảng nào để tiết kiệm hơn? Giữ nguyên ngân sách, số phần và khẩu vị; so hai nền tảng cho từng quán.')},
+        {key:'other-restaurants', label:say('同口味换一批', 'Tìm quán khác'),
+          prompt:say('保留当前菜品、预算、份数和口味要求，换一批餐厅，再推荐5家。', 'Giữ nguyên món, ngân sách, số phần và khẩu vị. Gợi ý 5 quán khác.')}
+      ];
+    }
+    if (kind === 'compare') return first ? [chooseStore(first), quantity(first)] : [];
+    if (kind === 'decision') return first ? [quantity(first)] : [];
+    if (kind === 'ranking') {
+      if (!available.length) return [];
+      const cheapest = [...available].sort((a, b) => rankedOffers(offersFor(a, request))[0].offer.total - rankedOffers(offersFor(b, request))[0].offer.total)[0];
+      return [chooseStore(cheapest, true), compareStore(cheapest)];
+    }
+    if (kind === 'platforms' || kind === 'refine') return candidateIds.length ? [rank()] : [];
+    return [];
+  }
   function render({kind, stores = [], request = '', open = () => {}} = {}) {
     const usable = stores.filter(store => store && Object.keys(store.platforms || {}).length);
     if (!usable.length) return node('p', 'reply-empty', say('暂时没有可比较的店铺，可以调整条件再试。', 'Chưa có quán phù hợp để so sánh. Bạn có thể đổi điều kiện.'));
     return ({compare, decision, ranking, platforms:args => ranking({...args, byPlatform:true})}[kind] || compare)({stores:usable, request, open});
   }
-  return {render, tasteNotes};
+  return {render, tasteNotes, followups};
 })();
