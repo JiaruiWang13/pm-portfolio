@@ -48,6 +48,18 @@ def submit(page, prompt):
     return replies(page).last
 
 
+def verify_and_close_order(page, identifier, quantity):
+    order = page.locator('.wanso-sheet[data-sheet="order"]')
+    expect(order).to_be_visible(timeout=5000)
+    expect(order).to_have_attribute('data-store-id', identifier)
+    expect(order).to_have_attribute('data-quantity', str(quantity))
+    messages = page.locator('.ios-user-message').all_text_contents()
+    order.locator('.sheet-close').click()
+    expect(page.locator('.wanso-sheet')).not_to_be_visible()
+    assert page.locator('.ios-user-message').all_text_contents() == messages, 'Closing Order must preserve the conversation'
+    expect(page.locator('.ios-composer textarea')).to_be_visible()
+
+
 def only_real_turn(page, prompt):
     expect(page.locator('.ios-user-message')).to_have_count(1)
     expect(page.locator('.ios-user-message')).to_have_text(prompt)
@@ -139,6 +151,7 @@ def selected_comparison_and_notes(page, lang):
     selected = submit(page, '选第2家。' if lang == 'zh' else 'Chọn quán thứ hai.')
     expect(selected).to_have_attribute('data-kind', 'decision')
     expect(selected.locator('.reply-decision')).to_have_attribute('data-store-id', first_ids[1])
+    verify_and_close_order(page, first_ids[1], 1)
     comparison = submit(page, '比较这家两个平台两份的到手价。' if lang == 'zh'
                         else 'So sánh hai nền tảng của quán này cho 2 phần.')
     expect(comparison).to_have_attribute('data-kind', 'compare')
@@ -149,6 +162,7 @@ def selected_comparison_and_notes(page, lang):
     expect(note).to_have_attribute('data-kind', 'decision')
     expect(note.locator('.reply-decision')).to_have_attribute('data-store-id', first_ids[1])
     expect(note.locator('.reply-decision')).to_have_attribute('data-quantity', '2')
+    expect(page.locator('.wanso-sheet')).not_to_be_visible()
     expect(note.locator('img,.rich-recommendation,.reply-comparison')).to_have_count(0)
     text = note.inner_text().lower()
     assert ('少辣' in text and '香菜' in text) if lang == 'zh' else ('ít cay' in text and 'rau mùi' in text)
@@ -166,6 +180,7 @@ def ranking_and_choice(page, lang):
     selected = submit(page, '帮我选一家最合适的。' if lang == 'zh' else 'Chọn giúp mình một quán phù hợp nhất.')
     expect(selected).to_have_attribute('data-kind', 'decision')
     assert selected.locator('.reply-decision').get_attribute('data-store-id') in original
+    verify_and_close_order(page, selected.locator('.reply-decision').get_attribute('data-store-id'), 1)
     expect(selected.locator('img,.rich-chat-rail')).to_have_count(0)
 
 
@@ -206,6 +221,7 @@ def refine_unselected(page, lang):
     expect(selected).to_have_attribute('data-kind', 'decision')
     expect(selected.locator('.reply-decision')).to_have_attribute('data-store-id', original[1])
     expect(selected.locator('.reply-decision')).to_have_attribute('data-quantity', '2')
+    verify_and_close_order(page, original[1], 2)
     text = selected.inner_text().lower()
     assert ('少辣' in text and '香菜' in text) if lang == 'zh' else ('ít cay' in text and 'rau mùi' in text)
 

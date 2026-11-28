@@ -226,3 +226,10 @@ button.sheet-row:hover, .sheet-row[aria-pressed="true"] { background: #e7f0ff; b
 .sheet-row {min-width:0;}
 .sheet-details>div {align-items:baseline;}
 .sheet-note {font-size:13px;}
+
+.order-platform-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0;}
+.order-platform-choice {display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:14px 12px;text-align:left;}
+.order-platform-choice strong {font-size:14px;line-height:1.4;}
+.order-platform-choice b {font-size:20px;line-height:1.2;color:#285e98;}
+.order-platform-choice span {font-size:12px;line-height:1.5;}
+.order-taste-note {border-left:2px solid #9bbce3;padding-left:12px;}

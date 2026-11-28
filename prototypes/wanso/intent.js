@@ -6,7 +6,23 @@ window.wansoIntent = (() => {
   const platform = text => /平台|\bapp\b|nen tang|grab(?:food)?|shopee(?:food)?/.test(text);
   const platformQuestion = text => platform(text) && /哪个|哪家|哪边|推荐|选|换|比较|对比|比价|便宜|划算|优惠|都有|多少钱|分别|各自|比较|\bnao\b|chon|so sanh|re\b|dat|ca hai|uu dai|goi y/.test(text)
     || /(?:这家|这单|刚才那家).{0,10}(?:在哪|从哪|哪里).{0,8}下单|dat o dau/.test(text);
-  const fresh = text => /换(?:一批|[一二三四五六123456]家|几家|些店)|另外.{0,5}家|其他(?:店|餐厅)|再来.{0,5}家|doi.{0,12}quan|quan khac|quan moi|them \d+ quan/.test(text);
+  function fresh(prompt) {
+    const text=normalize(prompt);
+    const requests=/换(?:一组|组|一批|批|[一二两三四五六七八九十\d]+家|几家|些店)|另外.{0,5}家|其他(?:店|餐厅)|再(?:推荐|找|来).{0,5}家|doi.{0,12}quan|quan khac|quan moi|them \d+ quan|nhom (?:quan )?khac|doi (?:sang )?(?:mot )?nhom/g;
+    return [...text.matchAll(requests)].some(match=>!/(?:不要|不用|不需要|不想|别|不)(?:再)?$|(?:khong|dung|chua)(?: can| muon)?\s*$/.test(text.slice(Math.max(0,match.index-24),match.index)));
+  }
+  function isConfirmSelection(prompt) {
+    const text=normalize(prompt);
+    if(fresh(text))return false;
+    // A question about where/how to order is not consent to open an order.
+    const questions=text.replace(/\b(?:khong|dung)(?: can| muon)?\s+(?:doi|chuyen)(?:\s+sang)?\s+(?:app|nen tang)\s+re hon\b/g,'');
+    if(/(?:哪个|哪边|哪家|哪里|在哪|从哪).{0,18}(?:平台|下单)|平台.{0,18}(?:哪个|哪边|便宜|划算)|(?:app|nen tang).{0,18}(?:nao|re hon)|dat o dau/.test(questions))return false;
+    return text.split(/[，,。.!?？;；\n]/).some(clause=>{
+      if(/吗|么|怎么样|怎么|如何|要不要|是否|能不能|可不可以|下单.{0,10}(?:更便宜|划算|价格|费用|优惠|折扣|多少钱|多久|流程|步骤|需要)|\b(?:nao|nen|gi|bao nhieu|bao lau|the nao|duoc khong|co nen|hay)\b|\bco\b.{0,30}\bkhong\b/.test(clause))return false;
+      const actions=/(?:就(?:选|要|定)?|确定(?:选择|选|要)?|确认(?:选择|选)?|选择|选|定)(?:第?[一二两三四五六七八九十\d]+家|这家|那家|一家)|(?:帮我|替我)(?:选|定)一家|(?:用|通过|从)\s*(?:grab(?:food)?|shopee(?:food)?)\s*(?:平台)?下单|(?:确认|确定|直接|帮我|我要|现在)?下单(?:吧)?|(?:chon|chot|dat)(?:\s+(?:luon|ngay|giup (?:toi|minh)))?\s+(?:quan (?:nay|do|thu\s*(?:\d+|mot|hai|ba|bon|nam)|so\s*\d+)|mot quan)|(?:chot|dat)\s+(?:don|mon)|dat\s+(?:qua|tren|bang)\s+(?:grab(?:food)?|shopee(?:food)?)/g;
+      return [...clause.matchAll(actions)].some(match=>!/(?:不要|不用|不需要|不想|不能|不敢|不|别|先别|暂不|还没|尚未)(?:再|急着|确定|马上|直接)?(?:帮我|替我)?\s*$|(?:khong|dung|chua)(?: can| muon| nen| the)?\s*$/.test(clause.slice(Math.max(0,match.index-24),match.index)));
+    });
+  }
   function discovery(text, context) {
     const positive=text
       .replace(/(?:不要|不用|不需要|别)(?:再)?(?:推荐|找|换).{0,10}?(?:餐厅|饭店|店铺|店|家)|khong (?:can|muon) (?:goi y|tim|doi) [^,.。;]{0,20}?quan/g,'')
@@ -22,6 +38,10 @@ window.wansoIntent = (() => {
     // Cost, delivery, platform availability and party size may qualify a search.
     if(discovery(text,context))return 'discover';
     if(context.invalidReference)return 'clarify';
+    if(isConfirmSelection(text)) {
+      const delegatesChoice=/(?:选|定)一家|(?:chon|chot).{0,20}mot quan/.test(text);
+      return hasObject||hasCandidates&&delegatesChoice?'decision':'clarify';
+    }
     const asksPlatform=platformQuestion(text);
     const count=text.match(/(?:这|上述|以上|前面)([二两三四五六七八九十]|\d+)家|(hai|ba|bon|nam|sau|bay|tam|chin|muoi|\d+) quan (?:nay|tren)/);
     const numbers={二:2,两:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10,hai:2,ba:3,bon:4,nam:5,sau:6,bay:7,tam:8,chin:9,muoi:10};
@@ -46,5 +66,5 @@ window.wansoIntent = (() => {
     if(context.reference)return 'decision';
     return 'clarify';
   }
-  return {classify,normalize,platformQuestion:text=>platformQuestion(normalize(text))};
+  return {classify,normalize,fresh,isConfirmSelection,platformQuestion:text=>platformQuestion(normalize(text))};
 })();

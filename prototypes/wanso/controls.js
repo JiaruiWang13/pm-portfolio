@@ -193,6 +193,7 @@ window.wansoControls = (() => {
   function show(heading, ...nodes) {
     clearLocation();
     sheet.classList.remove('native-saved-actions-sheet');
+    for(const key of ['sheet','storeId','quantity','platform'])delete sheet.dataset[key];
     title.textContent = t(heading);
     content.replaceChildren(...nodes);
     content.scrollTop = 0;
@@ -396,18 +397,44 @@ window.wansoControls = (() => {
     const parts=typeof value==='string'?value.split('|'):[];
     const {id,platform,request=''}=typeof value==='string'?{id:parts[0],platform:parts[1],request:decodeURIComponent(parts[2]||'')}:value;
     const store=storeFor(id);
-    if (!store?.platforms[platform]) return;
+    if (!store) return;
+    const conditions=window.wansoNative.criteria(request);
+    if(conditions.invalidQuantity)return;
+    const notes=window.wansoReplyCards.tasteNotes(request);
+    const taste=notes.length?note(ui('Ghi chú cần quán xác nhận: ','用餐备注，待店家确认：')+notes.join(' · ')):null;
+    if(taste)taste.classList.add('order-taste-note');
+    const labelOrder=selected=>{sheet.dataset.sheet='order';sheet.dataset.storeId=id;sheet.dataset.quantity=String(conditions.quantity);sheet.dataset.platform=selected||'unselected';};
+    if(!store.platforms[platform]) {
+      const options=el('div','order-platform-options');
+      for(const key of Object.keys(store.platforms)) {
+        const quote=window.wansoNative.offerFor(store,key,request);
+        const choice=button('',()=>catalogOrder({id,platform:key,request}),'sheet-button order-platform-choice');
+        choice.dataset.platform=key;
+        choice.append(el('strong','',quote.name),el('b','',currency(quote.total)),el('span','',ui('Gồm phí giao','含配送与适用优惠')));
+        options.append(choice);
+      }
+      show(ui('Order · Chọn nền tảng','Order · 选择下单平台'),paragraph(store.name+' · '+store.dishZh),
+        paragraph(ui(`${conditions.quantity} phần. Chọn một nền tảng để xem đầy đủ chi phí.`,`${conditions.quantity} 份餐品，请选择平台查看完整订单费用。`)),
+        ...(taste?[taste]:[]),options,actions(button('Về thực đơn',()=>catalogStore({id,request}))));
+      labelOrder();return;
+    }
     const offer=window.wansoNative.offerFor(store,platform,request);
     const saved=id+'|'+platform+'|'+encodeURIComponent(request);
     recordRecentOrder(saved);
-    show('Chi tiết đơn · '+offer.name,paragraph(store.name+' · '+store.dishZh),
-      details([['Số phần',offer.quantity+' phần'],['Đơn giá món',currency(offer.unitPrice)],['Tạm tính món',currency(offer.price)],['Quán giảm',(offer.merchantDiscount?'−':'')+currency(offer.merchantDiscount)],['Mã nền tảng',(offer.couponDiscount?'−':'')+currency(offer.couponDiscount)],['Phí giao hàng',currency(offer.originalFee)],['Giảm phí giao',(offer.deliveryDiscount?'−':'')+currency(offer.deliveryDiscount)],['Tổng cộng',currency(offer.total)],['Vị trí',state.location.label]]),
+    const fields=['quantity','unitPrice','price','merchantDiscount','couponDiscount','originalFee','deliveryDiscount','total','location'];
+    const ledger=details([['Số phần',offer.quantity+' phần'],['Đơn giá món',currency(offer.unitPrice)],['Tạm tính món',currency(offer.price)],['Quán giảm',(offer.merchantDiscount?'−':'')+currency(offer.merchantDiscount)],['Mã nền tảng',(offer.couponDiscount?'−':'')+currency(offer.couponDiscount)],['Phí giao hàng',currency(offer.originalFee)],['Giảm phí giao',(offer.deliveryDiscount?'−':'')+currency(offer.deliveryDiscount)],['Tổng cộng',currency(offer.total)],['Vị trí',state.location.label]]);
+    [...ledger.children].forEach((line,index)=>{line.dataset.field=fields[index];});
+    const over=offer.total-conditions.budget;
+    show(ui('Order · Chi tiết đơn','Order · 订单详情')+' · '+offer.name,paragraph(store.name+' · '+store.dishZh),
+      ...(taste?[taste]:[]),
+      ...(over>0?[note(ui(`Vượt ngân sách ${currency(over)}; cần điều chỉnh trước khi đặt.`,`当前超出预算 ${currency(over)}，下单前请调整份数或预算。`))]:[]),ledger,
       paragraph(offer.couponName?'Đã áp dụng: '+offer.couponName+' · '+offer.couponTerms:'Đơn này chưa áp dụng mã giảm giá của nền tảng.'),
       note(offer.qualification),
       ...offer.terms.map(term=>paragraph(term)),
       ...offer.unavailable.map(term=>note(term)),
       note('Chi phí được tính theo các điều kiện ưu đãi đang hiển thị, chưa phải báo giá trực tiếp. So sánh cùng món và số phần; số tiền cuối cùng được xác nhận tại trang thanh toán của nền tảng.'),
       actions(button('Về thực đơn',()=>catalogStore({id,request})),button('Chuyển sang '+(platform==='grab'?'ShopeeFood':'GrabFood'),()=>catalogOrder({id,platform:platform==='grab'?'shopee':'grab',request}))));
+    labelOrder(platform);
   }
 
   const recommendation = 'gợi ý quán phở gà thực đơn chi phí giao hàng ngân sách đồng GrabFood ShopeeFood';

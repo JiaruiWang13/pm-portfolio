@@ -50,6 +50,13 @@ with sync_playwright() as p:
                 card.locator('.reply-primary').click()
                 opened=page.evaluate('window.__replyOpen')
                 assert opened[0][0]=='catalogStore' and 'platform' not in opened[0][1], 'A tied quote must not silently choose GrabFood on click'
+            if kind=='decision':
+                expect(card.locator('.reply-primary')).to_contain_text('查看订单' if lang=='zh' else 'Xem đơn')
+                card.locator('.reply-primary').click()
+                opened=page.evaluate('window.__replyOpen')
+                assert opened==[['catalogOrder',{'id':tie['id'],'request':request}]],'Tied decision must open Order without preselecting a platform'
+                card.locator('.reply-secondary').click()
+                assert page.evaluate('window.__replyOpen[1]')==['catalogStore',{'id':tie['id'],'request':request,'section':'.native-store-menu'}]
             checks.append(lang+'-'+kind+'-tie-neutral')
         request=('两份，预算40000đ，少油少盐，清淡，辣椒另放。' if lang=='zh' else '2 phần, ngân sách 40.000đ, ít dầu ít muối, thanh đạm, ớt để riêng.')
         store=page.evaluate("()=>{const s=wansoControls.storeFor('demo-1');return {id:s.id,platforms:s.platforms}}")
@@ -78,9 +85,21 @@ with sync_playwright() as p:
             overflow=card.evaluate('''e=>[e,...e.querySelectorAll('*')].filter(n=>!n.matches('caption')&&getComputedStyle(n).display!=='none'&&n.clientWidth>0&&n.scrollWidth>n.clientWidth+1).map(n=>[n.className,n.scrollWidth,n.clientWidth])''')
             assert not overflow,(lang,kind,overflow)
             checks.append(lang+'-'+kind+'-budget-ledger')
+        # Explicit selection overrides a cheaper quote in the card, budget notice and click payload.
+        expected_one={key:expected_total(raw,1) for key,raw in store['platforms'].items()}
+        chosen=max(expected_one,key=lambda key:expected_one[key]['total'])
+        explicit=('1份，预算20000đ，用 ' if lang=='zh' else '1 phần, ngân sách 20.000đ, đặt qua ')+('GrabFood' if chosen=='grab' else 'ShopeeFood')
+        card=render(page,'decision',store['id'],explicit)
+        expect(card.locator('.reply-chosen-offer')).to_have_attribute('data-platform',chosen)
+        expect(card.locator('.reply-chosen-offer')).to_have_attribute('data-total',str(expected_one[chosen]['total']))
+        expect(card.locator('.reply-budget-note')).to_have_attribute('data-over-budget',str(expected_one[chosen]['total']-20000))
+        card.locator('.reply-primary').click()
+        assert page.evaluate('window.__replyOpen')==[['catalogOrder',{'id':store['id'],'request':explicit,'platform':chosen}]]
+        checks.append(lang+'-explicit-platform-card-and-order')
         # Prompt actions capture a branch but add no budget, taste or dish restriction.
         suggestions=page.evaluate('''({request,id})=>Object.fromEntries(['discover','compare','decision','ranking','platforms'].map(kind=>[kind,wansoReplyCards.followups({kind,stores:[wansoControls.storeFor(id)],request,candidates:[wansoControls.storeFor(id)]}).map(s=>({key:s.key,id:s.storeId,before:wansoNative.criteria(request),after:wansoNative.criteria(request+'\\n'+s.prompt),beforeNotes:wansoReplyCards.tasteNotes(request),afterNotes:wansoReplyCards.tasteNotes(request+'\\n'+s.prompt)}))]))''',{'request':request,'id':store['id']})
         for kind,items in suggestions.items():
+            assert len(items)<=3 and any(s['key']=='other-restaurants' for s in items),(kind,items)
             for s in items:
                 assert s['after']['budget']==s['before']['budget'],(kind,s)
                 if s['key']!='quantity':assert s['after']['quantity']==s['before']['quantity'],(kind,s)

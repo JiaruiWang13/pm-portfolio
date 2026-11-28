@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const context=vm.createContext({window:{wansoI18n:{chinese:true},wansoNative:{offerFor:(store,key)=>store.platforms[key]}}});
+for(const file of ['intent','reply-cards'])vm.runInContext(fs.readFileSync(new URL(`../prototypes/wanso/${file}.js`,import.meta.url),'utf8'),context);
+const {orderChoice,followups}=context.window.wansoReplyCards;
+const store={id:'test',name:'Phở Gà',platforms:{grab:{total:65000,quantity:1},shopee:{total:55000,quantity:1}}};
+const tie={...store,platforms:{grab:{total:55000,quantity:1},shopee:{total:55000,quantity:1}}};
+let checks=0;
+function check(request,platform,restaurant=store){
+  const result=orderChoice({store:restaurant,request});
+  assert.equal(result.id,restaurant.id);
+  assert.equal(result.request,request,'Meal constraints and original request must stay intact');
+  assert.equal(result.platform,platform,request);
+  if(platform===undefined)assert(!Object.hasOwn(result,'platform'),'An unresolved tie must not preselect a platform');
+  checks++;
+}
+check('比较两个平台，哪个更便宜？','shopee');
+check('我要用 GrabFood 下单','grab');
+check('就选 Grab','grab');
+check('GrabFood','grab');
+check('用Grab还是Shopee？','shopee');
+check('用 GrabFood 下单贵吗？','shopee');
+check('就用 GrabFood。比较两个平台，哪个更便宜？','grab');
+check('选 Grab。现在改用 ShopeeFood','shopee');
+check('选 Shopee。现在改用 GrabFood','grab');
+check('不选 ShopeeFood','grab');
+check('不用 Shopee','grab');
+check('别用 Shopee','grab');
+check('不要选 ShopeeFood','grab');
+check('Shopee 不用','grab');
+check('选 Grab。不要用 Grab','shopee');
+check('不选 Grab。后来用 Grab','grab');
+check('Chọn GrabFood nhé','grab');
+check('Dùng Grab','grab');
+check('Đặt qua GrabFood','grab');
+check('Không chọn ShopeeFood','grab');
+check('Không dùng Shopee','grab');
+check('Đừng dùng Shopee','grab');
+check('Chọn Shopee. Chọn Grab nhé','grab');
+check('Dùng Grab hay Shopee?','shopee');
+check('So sánh Grab và Shopee, bên nào rẻ hơn?','shopee');
+check('So giá hai nền tảng',undefined,tie);
+check('Chọn GrabFood', 'grab',tie);
+check('Không dùng Grab', 'shopee',tie);
+check('不选 Grab，也不用 Shopee',undefined);
+check('预算80000đ，不放香菜。用 Grab。换一组店铺，预算不变。就选这家','shopee');
+check('用 Grab\n保留口味，换一批餐厅\n确认这家','shopee');
+check('用 Grab。不要换一批。就选这家','grab');
+check('用 Grab。换一组店铺，仍用 Grab','grab');
+check('Chọn Grab。Gợi ý nhóm quán khác。Chọn quán này','shopee');
+check('Chọn Grab。Đổi nhóm quán, vẫn dùng Grab','grab');
+for(const kind of ['discover','compare','decision','ranking','platforms','refine','clarify']){
+  const suggestions=followups({kind,stores:[store],request:'预算80000đ',candidates:[store]});
+  assert(suggestions.length<=3,kind);
+  assert(suggestions.some(item=>item.key==='other-restaurants'),kind);
+  checks++;
+}
+assert(followups({kind:'discover',stores:[],candidates:[]}).some(item=>item.key==='other-restaurants'),'No new results must not remove the query action');
+console.log(`${checks+1} order choice and refresh-suggestion checks passed.`);

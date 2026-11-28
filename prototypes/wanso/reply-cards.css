@@ -55,7 +55,7 @@
 .reply-chosen-label {min-width:0;}
 .reply-chosen-label>small {display:block;color:var(--reply-muted);font-size:11px;line-height:1.5;margin-top:3px;}
 .reply-chosen-offer>.reply-platform-total {font-size:22px;}
-.reply-decision-actions {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);margin-top:2px;}
+.reply-decision-actions {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:2px;}
 .reply-ranking,.reply-multi-platform {padding-bottom:8px;}
 .reply-ranking>.reply-card-heading,.reply-multi-platform>.reply-card-heading {margin-bottom:7px;}
 .reply-ranking-list {list-style:none;padding:0;margin:0;}

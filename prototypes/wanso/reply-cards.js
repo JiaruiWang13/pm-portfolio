@@ -39,6 +39,40 @@ window.wansoReplyCards = (() => {
     return Object.keys(store.platforms || {}).map(key => ({key, offer:window.wansoNative.offerFor(store, key, request)}));
   }
   const rankedOffers = entries => [...entries].sort((a, b) => a.offer.total - b.offer.total);
+  function orderChoice({store, request = ''}) {
+    const choice = {id:store.id, request};
+    const text = String(request).replace(/đừng/gi, 'khong').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+    const turns = text.split(/[\n。]/);
+    let batchStart = 0;
+    turns.forEach((turn, index) => { if (window.wansoIntent?.fresh(turn)) batchStart = index; });
+    const excluded = new Set();
+    let preferred;
+    // A new restaurant group keeps meal constraints, not the old store's platform choice.
+    for (const clause of turns.slice(batchStart).join('\n').split(/[\n。；;，,！!]/)) {
+      const comparing = /比较|对比|哪个|哪边|还是|是不是|是否|(?:便宜|省|划算|贵).*吗|so sanh|so gia|ben nao|nen tang nao|\bhay\b|re hon.*khong|tiet kiem.*khong|compare|which|cheaper/.test(clause);
+      for (const match of clause.matchAll(/grab(?:food)?|shopee(?:food)?/g)) {
+        const key = match[0].startsWith('grab') ? 'grab' : 'shopee';
+        const before = clause.slice(0, match.index).trimEnd();
+        const after = clause.slice(match.index + match[0].length).trimStart();
+        const negative = /(?:不选|不选择|不要|不用|别|不走|不从|不在|不通过|不考虑)(?:再|选|选择|用|走|改成|改用|换成|切换到|从|在|通过)*\s*$|khong(?:\s+(?:chon|dung|dat|mon|qua|tren|bang))*\s*$|(?:do not|don't|not|avoid)(?:\s+(?:choose|use|order|on|via|through|from))*\s*$/.test(before)
+          || /^(?:不选|不用|不要|别用|不考虑)|^khong\s+(?:chon|dung|dat)\b/.test(after);
+        const selected = /(?:选|选择|用|走|通过|从|在|改成|改用|换成|换到|改到|切换到|我要|就要)\s*$|(?:chon|dung|qua|tren|chuyen sang|doi sang|dat(?:\s+(?:mon|qua|tren|bang))?)\s*$|(?:choose|use|pick|go with|switch to|order (?:on|via|through|from))\s*$/.test(before)
+          || /^(?:下单|订餐|点餐|购买|就行|吧)|^(?:nhe|nha|di|de dat|dat mon)\b/.test(after)
+          || clause.trim() === match[0];
+        if (negative) {
+          excluded.add(key);
+          if (preferred === key) preferred = undefined;
+        } else if (!comparing && selected) {
+          excluded.delete(key);
+          preferred = key;
+        }
+      }
+    }
+    const eligible = rankedOffers(offersFor(store, request).filter(entry => !excluded.has(entry.key)));
+    if (preferred && eligible.some(entry => entry.key === preferred)) choice.platform = preferred;
+    else if (eligible.length && (eligible.length === 1 || eligible[0].offer.total < eligible[1].offer.total)) choice.platform = eligible[0].key;
+    return choice;
+  }
   function budgetNotice(request, total) {
     const budget = window.wansoNative.criteria(request).budget;
     if (total <= budget) return null;
@@ -214,8 +248,10 @@ window.wansoReplyCards = (() => {
   }
   function decision({stores, request, open}) {
     const store = stores[0];
-    const [best, other] = rankedOffers(offersFor(store, request));
-    const tied = other?.offer.total === best.offer.total;
+    const order = orderChoice({store, request});
+    const entries = rankedOffers(offersFor(store, request));
+    const best = entries.find(entry => entry.key === order.platform) || entries[0];
+    const tied = !order.platform;
     const budget = budgetNotice(request, best.offer.total);
     const card = node('section', 'reply-card reply-decision');
     card.dataset.storeId = store.id;
@@ -235,7 +271,7 @@ window.wansoReplyCards = (() => {
     }
     if (tied) {
       const platforms = node('div', 'reply-platforms');
-      platforms.append(platformTile(best, false, true), platformTile(other, false, true));
+      platforms.append(...entries.map(entry => platformTile(entry, false, entries.every(item => item.offer.total === best.offer.total))));
       card.append(platforms);
     } else {
       const chosen = node('div', 'reply-chosen-offer reply-platform');
@@ -247,7 +283,7 @@ window.wansoReplyCards = (() => {
       card.append(chosen);
     }
     const actions = node('div', 'reply-card-actions reply-decision-actions');
-    actions.append(button(say('查看菜单', 'Xem thực đơn'), 'reply-primary', () => open('catalogStore', {id:store.id, request, section:'.native-store-menu'})), button(say('分享', 'Chia sẻ'), 'reply-secondary', () => open('catalogShare', {id:store.id, request}), 'share'));
+    actions.append(button(say('查看订单', 'Xem đơn'), 'reply-primary', () => open('catalogOrder', order)), button(say('查看菜单', 'Thực đơn'), 'reply-secondary', () => open('catalogStore', {id:store.id, request, section:'.native-store-menu'})));
     card.append(actions);
     return card;
   }
@@ -331,31 +367,34 @@ window.wansoReplyCards = (() => {
       key:'ranking', label:say('这些店哪家更省', 'Quán nào rẻ nhất?'), candidateIds:[...candidateIds],
       prompt:say('这些店哪家总价最低？保留当前预算、份数和口味要求，比较含配送的实付金额。', 'Trong các quán này, quán nào có tổng giá thấp nhất? Giữ nguyên ngân sách, số phần và khẩu vị, tính cả phí giao hàng.')
     });
-    if (kind === 'clarify') return [];
+    const otherRestaurants = () => ({
+      key:'other-restaurants', label:say('换一组店铺', 'Tìm nhóm quán khác'),
+      prompt:say('保留当前菜品、预算、份数和口味要求，换一批餐厅，再推荐5家。', 'Giữ nguyên món, ngân sách, số phần và khẩu vị. Gợi ý 5 quán khác.')
+    });
+    if (kind === 'clarify') return candidateIds.length ? [otherRestaurants()] : [];
     if (kind === 'discover') {
-      if (!first) return [];
+      if (!first) return [otherRestaurants()];
       return [
         {...compareStore(first), label:say('首推店哪个平台省', 'So giá quán đầu tiên')},
         {key:'all-platforms', label:say('各家在哪个平台省', 'So nền tảng từng quán'), candidateIds:[...candidateIds],
           prompt:say('这些店分别在哪个平台下单更省？保留原来的预算、份数和口味要求，逐家比较两个平台。', 'Mỗi quán này nên đặt ở nền tảng nào để tiết kiệm hơn? Giữ nguyên ngân sách, số phần và khẩu vị; so hai nền tảng cho từng quán.')},
-        {key:'other-restaurants', label:say('同口味换一批', 'Tìm quán khác'),
-          prompt:say('保留当前菜品、预算、份数和口味要求，换一批餐厅，再推荐5家。', 'Giữ nguyên món, ngân sách, số phần và khẩu vị. Gợi ý 5 quán khác.')}
+        otherRestaurants()
       ];
     }
-    if (kind === 'compare') return first ? [chooseStore(first), quantity(first)] : [];
-    if (kind === 'decision') return first ? [quantity(first)] : [];
+    if (kind === 'compare') return first ? [chooseStore(first), quantity(first), otherRestaurants()] : [otherRestaurants()];
+    if (kind === 'decision') return first ? [quantity(first), otherRestaurants()] : [otherRestaurants()];
     if (kind === 'ranking') {
-      if (!available.length) return [];
+      if (!available.length) return [otherRestaurants()];
       const cheapest = [...available].sort((a, b) => rankedOffers(offersFor(a, request))[0].offer.total - rankedOffers(offersFor(b, request))[0].offer.total)[0];
-      return [chooseStore(cheapest, true), compareStore(cheapest)];
+      return [chooseStore(cheapest, true), compareStore(cheapest), otherRestaurants()];
     }
-    if (kind === 'platforms' || kind === 'refine') return candidateIds.length ? [rank()] : [];
-    return [];
+    if (kind === 'platforms' || kind === 'refine') return candidateIds.length ? [rank(), otherRestaurants()] : [otherRestaurants()];
+    return candidateIds.length ? [otherRestaurants()] : [];
   }
   function render({kind, stores = [], request = '', open = () => {}} = {}) {
     const usable = stores.filter(store => store && Object.keys(store.platforms || {}).length);
     if (!usable.length) return node('p', 'reply-empty', say('暂时没有可比较的店铺，可以调整条件再试。', 'Chưa có quán phù hợp để so sánh. Bạn có thể đổi điều kiện.'));
     return ({compare, decision, ranking, platforms:args => ranking({...args, byPlatform:true})}[kind] || compare)({stores:usable, request, open});
   }
-  return {render, tasteNotes, followups};
+  return {render, tasteNotes, followups, orderChoice};
 })();

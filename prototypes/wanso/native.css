@@ -398,3 +398,11 @@ body[data-capture="ios"] .screen { touch-action: auto; }
 
 .ios-setting-icon svg,.ios-saved-icon svg { width:calc(22 * var(--ios)); height:calc(22 * var(--ios)); fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .ios-saved-icon svg { width:calc(19 * var(--ios)); height:calc(19 * var(--ios)); display:block; margin:auto; }
+
+/* Keep changing restaurants available beside the latest guided question. */
+.chat-refresh-question {display:flex;align-items:center;justify-content:center;gap:5px;align-self:stretch;flex:none;min-height:36px;padding:7px 9px;border:1px solid #c8dcf2;border-radius:10px;background:#f7fbff;color:#285e98;font-family:inherit;font-size:12px;font-weight:600;line-height:1.5;cursor:pointer;}
+.chat-refresh-question::after {content:'↻';font-size:16px;}
+.chat-refresh-question:hover {background:#eaf3ff;border-color:#a9caee;}
+.chat-refresh-question:focus-visible {outline:3px solid #7eb3f4;outline-offset:2px;}
+.chat-refresh-question:disabled {opacity:.55;cursor:default;}
+.rich-restaurant.rich-restaurant--text-only {min-height:0;}

@@ -55,6 +55,18 @@ def send(page, prompt):
     return result
 
 
+def verify_and_close_order(page, identifier, quantity):
+    order = page.locator('.wanso-sheet[data-sheet="order"]')
+    expect(order).to_be_visible(timeout=5000)
+    expect(order).to_have_attribute('data-store-id', identifier)
+    expect(order).to_have_attribute('data-quantity', str(quantity))
+    messages = page.locator('.ios-user-message').all_text_contents()
+    order.locator('.sheet-close').click()
+    expect(page.locator('.wanso-sheet')).not_to_be_visible()
+    assert page.locator('.ios-user-message').all_text_contents() == messages, 'Closing Order must preserve the conversation'
+    expect(page.locator('.ios-composer textarea')).to_be_visible()
+
+
 def followup_contract(page):
     for reply in replies(page).all():
         buttons = reply.locator('.reply-followups button[data-followup]')
@@ -113,6 +125,7 @@ def main_journey(page, lang):
     expect(decision.locator('.reply-decision')).to_have_attribute('data-store-id', original_id)
     taste = decision.inner_text().lower()
     assert ('不放香菜' in taste) if lang == 'zh' else ('không rau mùi' in taste)
+    verify_and_close_order(page, original_id, 1)
     followup_contract(page)
     two = click_primary(page)
     expect(two).to_have_attribute('data-kind', 'compare')
@@ -129,6 +142,7 @@ def main_journey(page, lang):
     expect(last).to_have_attribute('data-kind', 'decision')
     expect(last.locator('.reply-decision')).to_have_attribute('data-store-id', original_id)
     expect(last.locator('.reply-decision')).to_have_attribute('data-quantity', '2')
+    expect(page.locator('.wanso-sheet')).not_to_be_visible()
     page.locator('.screen').screenshot(path=str(OUT / f'{lang}-{width}-guided-journey.png'))
 
 
@@ -209,6 +223,7 @@ def suggestions_preserve_draft(page, lang):
     decision = wait_turn(page, before)
     expect(page.locator('.ios-user-message').last).to_have_text(draft)
     expect(decision.locator('.reply-decision')).to_have_attribute('data-store-id', identifier)
+    expect(page.locator('.wanso-sheet')).not_to_be_visible()
     expect(field).to_have_value('')
     # A chip on an old answer uses the same protection as the footer shortcut.
     second_draft = '改成两份，总预算150000đ。' if lang == 'zh' else 'Đổi thành 2 phần, ngân sách 150.000đ.'

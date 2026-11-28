@@ -124,47 +124,85 @@ with sync_playwright() as p:
   reason=restaurant.locator('.rich-card-reason');area=chat.bounding_box();bounds=reason.bounding_box()
   if bounds['y']+bounds['height']>area['y']+area['height']:
    scroll_to(chat,reason,12);hold(5)
+ composer=page.locator('.ios-composer')
+ mark('refresh','想再看看？点击常驻的「换一组」，保留菜品、预算与口味，获取不重复的新候选。')
+ refresh=composer.locator('.chat-refresh-question')
+ expect(refresh).to_be_visible();expect(refresh).to_be_enabled();hold(2);refresh.click()
+ expect(replies).to_have_count(2,timeout=15000)
+ assert page.locator('.ios-user-message').count()==2
+ fresh=replies.nth(1);expect(fresh).to_have_attribute('data-kind','discover')
+ expect(page.locator('.wanso-sheet')).not_to_be_visible()
+ fresh_cards=fresh.locator('.rich-recommendation');assert 1<=fresh_cards.count()<=5
+ fresh_ids=fresh_cards.evaluate_all('(nodes)=>nodes.map(node=>node.dataset.storeId)')
+ first_ids=first.locator('.rich-recommendation').evaluate_all('(nodes)=>nodes.map(node=>node.dataset.storeId)')
+ assert not set(fresh_ids)&set(first_ids),'Refresh must use new restaurants'
+ fresh_scenes=fresh_cards.evaluate_all('(nodes)=>nodes.map(node=>window.wansoCatalog.find(store=>store.id===node.dataset.storeId).imageScene)')
+ assert len(set(fresh_scenes))==len(fresh_scenes) and not set(fresh_scenes)&set(scenes),'Refresh must not reuse the previous food images'
+ recommended_id=fresh_ids[0]
+ scroll_to(chat,page.locator('.ios-user-message').nth(1));hold(5)
+ cards=fresh.locator('.rich-chat-rail')
+ scroll_to(chat,cards,12);assert_readable(fresh_cards.first.locator('.ios-restaurant-photo'));capture('refresh');hold(6)
+ scroll_to(chat,fresh_cards.first.locator('.rich-total-label'),12)
+ for offer in fresh_cards.first.locator('.rich-offer').all():assert_readable(offer)
+ hold(6)
  mark('followup','点击输入框上方的「首推店哪个平台省」，继续比较这家店的优惠与实付。')
- composer=page.locator('.ios-composer');next_question=composer.locator('button.chat-next-question[data-followup]')
+ next_question=composer.locator('button.chat-next-question[data-followup]')
  expect(next_question).to_have_attribute('data-followup','compare-store')
  expect(next_question).to_have_attribute('data-followup-store-id',recommended_id)
  expect(next_question).to_be_visible();expect(next_question).to_be_enabled()
+ comparison_index=replies.count()
  comparison_prompt=next_question.get_attribute('aria-label');hold(2);next_question.click()
- expect(replies).to_have_count(2,timeout=15000)
- assert page.locator('.ios-user-message').count()==2
- expect(page.locator('.ios-user-message').nth(1)).to_have_text(comparison_prompt)
- expect(replies.nth(1)).to_have_attribute('data-kind','compare')
- comparison=replies.nth(1).locator('.reply-comparison')
+ expect(replies).to_have_count(comparison_index+1,timeout=15000)
+ assert page.locator('.ios-user-message').count()==comparison_index+1
+ expect(page.locator('.ios-user-message').nth(comparison_index)).to_have_text(comparison_prompt)
+ expect(replies.nth(comparison_index)).to_have_attribute('data-kind','compare')
+ comparison=replies.nth(comparison_index).locator('.reply-comparison')
  expect(comparison).to_have_attribute('data-store-id',recommended_id)
- assert replies.nth(1).locator('.rich-chat-rail,img').count()==0,'A price follow-up must not repeat discovery photos'
+ assert replies.nth(comparison_index).locator('.rich-chat-rail,img').count()==0,'A price follow-up must not repeat discovery photos'
  assert comparison.locator('.reply-platforms>[data-platform]').count()==2
  ledger_rows=comparison.locator('.reply-ledger-table tbody tr').all()
  ledger_amounts=[[int(re.sub(r'\D','',value)) for value in row.locator('td').all_text_contents()] for row in ledger_rows]
  for index in range(2):
   values=[row[index] for row in ledger_amounts]
   assert values[0]-values[1]-values[2]+values[3]-values[4]==values[5],values
- scroll_to(chat,page.locator('.ios-user-message').nth(1)); hold(5)
+ scroll_to(chat,page.locator('.ios-user-message').nth(comparison_index)); hold(5)
  scroll_to(chat,comparison); capture('followup'); hold(8)
  mark('chat-ledger','展开费用与用券明细，核对店铺折扣、平台券和配送优惠如何影响本单总价。')
  comparison.locator('.reply-ledger-toggle').click(); scroll_to(chat,comparison.locator('.reply-ledger'),12); hold(6)
  scroll_to(chat,comparison.locator('.reply-coupon-rules'),12); hold(6)
  comparison.locator('.reply-ledger-toggle').click()
- mark('confirm','点击「就选这家店」，保留口味要求与含配送实付，再打开菜单继续确认。')
+ mark('confirm','点击「就选这家店」，明确选定后自动打开 Order，保留这家店、份数和口味要求。')
  expect(next_question).to_have_attribute('data-followup','choose-store')
  expect(next_question).to_have_attribute('data-followup-store-id',recommended_id)
  expect(next_question).to_be_visible();expect(next_question).to_be_enabled()
+ decision_index=replies.count()
  decision_prompt=next_question.get_attribute('aria-label');hold(2);next_question.click()
- expect(replies).to_have_count(3,timeout=15000)
- assert page.locator('.ios-user-message').count()==3
- expect(page.locator('.ios-user-message').nth(2)).to_have_text(decision_prompt)
- expect(replies.nth(2)).to_have_attribute('data-kind','decision')
- decision=replies.nth(2).locator('.reply-decision')
+ expect(replies).to_have_count(decision_index+1,timeout=15000)
+ assert page.locator('.ios-user-message').count()==decision_index+1
+ expect(page.locator('.ios-user-message').nth(decision_index)).to_have_text(decision_prompt)
+ expect(replies.nth(decision_index)).to_have_attribute('data-kind','decision')
+ decision=replies.nth(decision_index).locator('.reply-decision')
  expect(decision).to_have_attribute('data-store-id',recommended_id)
- assert replies.nth(2).locator('.rich-chat-rail,img').count()==0,'A decision must not repeat discovery photos'
+ assert replies.nth(decision_index).locator('.rich-chat-rail,img').count()==0,'A decision must not repeat discovery photos'
  assert int(decision.locator('.reply-chosen-offer').get_attribute('data-total'))==min(ledger_amounts[-1])
- scroll_to(chat,page.locator('.ios-user-message').nth(2)); hold(5)
+ order=page.locator('.wanso-sheet[data-sheet="order"]')
+ expect(order).to_be_visible();expect(order).to_have_attribute('data-store-id',recommended_id);expect(order).to_have_attribute('data-quantity','1')
+ selected_platform=decision.locator('.reply-chosen-offer').get_attribute('data-platform')
+ expect(order).to_have_attribute('data-platform',selected_platform)
+ column=0 if selected_platform=='grab' else 1
+ for field,values in zip(['price','merchantDiscount','couponDiscount','originalFee','deliveryDiscount','total'],ledger_amounts):
+  displayed=int(re.sub(r'\D','',order.locator('[data-field="'+field+'"] dd').inner_text()))
+  assert displayed==values[column],(field,displayed,values[column])
+ for note in ['不放香菜','清淡口味','待店家确认']:assert note in order.locator('.order-taste-note').inner_text()
+ mark('order','Order 自动带入选定店铺和口味备注；确认这份餐品的数量与单价。');capture('order');hold(7)
+ mark('order-fees','逐项查看店铺折扣、平台优惠券与配送减免，订单实付与对话报价一致。')
+ scroll_to(order,order.locator('[data-field="price"]'),78);hold(7)
+ scroll_to(order,order.locator('[data-field="total"]'),78);hold(6)
+ order.locator('.sheet-close').click();expect(order).not_to_be_visible()
+ mark('decision','关闭订单仍回到这轮对话，选餐方案与备注完整保留；继续查看菜单。')
+ scroll_to(chat,page.locator('.ios-user-message').nth(decision_index)); hold(5)
  scroll_to(chat,decision); capture('confirm'); hold(8)
- decision.locator('.reply-primary').click()
+ decision.locator('.reply-secondary').click()
  view=page.locator('.native-store-view'); expect(view).to_be_visible(); store_scroll=view.locator('.native-store-scroll')
  expect(view).to_have_attribute('data-store-id',recommended_id)
  page.wait_for_timeout(850);store_scroll.evaluate('(el)=>el.scrollTo({top:0,behavior:"smooth"})');page.wait_for_timeout(850)
@@ -240,9 +278,9 @@ with sync_playwright() as p:
  mark('end','下次选餐，从收藏和记录继续。'); hold(2)
  assert not errors,errors
  duration=time.monotonic()-start
- timeline={'language':'zh','duration':round(duration,3),'marks':marks,'reply_kinds':['discover','compare','decision'],'pricing':price_proof,'errors':errors,'size':[804,1748],'verified':'Actual 402×874 logical viewport, DPR2 with compositor scale2; fixed 12:15 Asia/Ho_Chi_Minh UI clock.'}
+ timeline={'language':'zh','duration':round(duration,3),'marks':marks,'reply_kinds':['discover','discover','compare','decision'],'selection':{'first_ids':first_ids,'refreshed_ids':fresh_ids,'chosen_id':recommended_id,'order_platform':selected_platform},'pricing':price_proof,'errors':errors,'size':[804,1748],'verified':'Actual 402×874 logical viewport, DPR2 with compositor scale2; fixed 12:15 Asia/Ho_Chi_Minh UI clock.'}
  (WORK/('recording.json' if record else 'preflight.json')).write_text(json.dumps(timeline,ensure_ascii=False,indent=2))
- if not record: print('PREFLIGHT PASS: Chinese UI, 5 distinct discovery photos, one same-store platform comparison, one decision, price arithmetic, coupons, menu, real collection creation/counts, sharing fees, nav and returns.',flush=True)
+ if not record: print('PREFLIGHT PASS: Chinese UI, 5 distinct discovery images, non-repeating refresh, same-store platform comparison, automatic Order and remarks, price arithmetic, coupons, menu, real collection creation/counts, sharing fees, nav and returns.',flush=True)
  context.close(); browser.close()
  if record:
   raw=Path(video.path()); ffmpeg=os.getenv('FFMPEG')

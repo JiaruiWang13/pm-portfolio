@@ -380,13 +380,15 @@ window.wansoNative = (() => {
     }
     return Math.floor(featuredOffset/5)+1;
   }
-  function restaurantCard(store,route,open,request) {
+  function restaurantCard(store,route,open,request,showPhoto=true) {
     const shell=element('article','ios-recommendation rich-recommendation');
     shell.dataset.storeId=store.id;
     const card=element('div','ios-restaurant rich-restaurant');
+    if(!showPhoto)card.classList.add('rich-restaurant--text-only');
+    shell.dataset.photoState=showPhoto?'shown':'omitted';
     const main=button('','ios-restaurant-main',()=>open('catalogStore',{id:store.id,request}),'Xem thực đơn '+store.name);
     const photo=element('div','ios-restaurant-photo');
-    photo.append(picture(store),element('span','ios-rating','⭐ '+store.rating.toLocaleString(window.wansoI18n?.locale||'vi-VN',{minimumFractionDigits:1})));
+    if(showPhoto)photo.append(picture(store),element('span','ios-rating','⭐ '+store.rating.toLocaleString(window.wansoI18n?.locale||'vi-VN',{minimumFractionDigits:1})));
     const info=element('div','ios-restaurant-info');
     const tags=element('div','rich-tags');
     tags.append(element('span','rich-smart','✨ Gợi ý phù hợp'),element('span','','💰 Trong ngân sách'),element('span','',store.tags[0]));
@@ -396,7 +398,8 @@ window.wansoNative = (() => {
       const term=element('div');term.append(element('dt','',name),element('dd','',value));stats.append(term);
     }
     info.append(element('strong','ios-restaurant-name',store.name),tags,element('span','ios-sample','✦ '+store.dishZh),stats);
-    main.append(photo,info);
+    if(showPhoto)main.append(photo);
+    main.append(info);
     const offers=element('div','rich-offers');
     for(const key of Object.keys(store.platforms)) {
       const offer=offerFor(store,key,request);
@@ -568,9 +571,18 @@ ${cheapest[1].couponDiscount?'🎟️ '+t(cheapest[1].couponTerms):'本单没有
     if(kind==='compare')return zh
       ? `💰 ${result.saving?'这单 '+result.winner.name+' 的费用更低，少付 '+money(result.saving):'这单两平台实付相同'}\n比较${t(store.name)}的${t(store.dishZh)}，共 ${c.quantity} 份。优惠门槛、封顶金额和配送减免均按这单计算，下面可以展开每项费用。${noteText}${budget}${couponNote}`
       : `💰 ${result.saving?'Tổng tiền trên '+result.winner.name+' thấp hơn '+money(result.saving):'Hai nền tảng có cùng tổng tiền cho đơn này'}\nSo ${store.dishZh} tại ${store.name}, ${c.quantity} phần. Tính mức dùng mã, giới hạn giảm và ưu đãi giao hàng theo đúng đơn này; có thể mở từng khoản phí bên dưới. ${noteText}${budget}${couponNote}`;
+    const order=window.wansoReplyCards.orderChoice({store,request});
+    const selected=order.platform?offerFor(store,order.platform,request):result.winner;
+    const selectedOver=selected.total-c.budget;
+    const orderSummary=order.platform
+      ? (zh?`${selected.name} 的订单合计 ${money(selected.total)}，已计入适用优惠和配送费。`:`Tổng đơn trên ${selected.name} là ${money(selected.total)}, đã tính ưu đãi áp dụng và phí giao. `)
+      : (zh?`两平台的订单合计均为 ${money(selected.total)}，可以在 Order 中选择下单平台。`:`Hai nền tảng cùng tổng ${money(selected.total)}; bạn có thể chọn nền tảng trong Order. `);
+    const selectedBudget=selectedOver>0
+      ? (zh?`这单超出预算 ${money(selectedOver)}，请先调整份数或预算。`:`Đơn vượt ngân sách ${money(selectedOver)}; cần điều chỉnh số phần hoặc ngân sách. `)
+      : (zh?`预算还余 ${money(-selectedOver)}。`:`Còn ${money(-selectedOver)} trong ngân sách. `);
     return zh
-      ? `🥢 ${over>0?'这份选择需要先调整预算或份数':'保留你选定的餐厅与菜品'}\n${t(store.name)} · ${t(store.dishZh)}，共 ${c.quantity} 份。${recommendationReason(store,request)}\n${noteText}${notes.length?'这些是下单备注，需要店家确认能否按要求制作。':''}你可以打开菜单，继续核对规格、配料和下单备注。`
-      : `🥢 ${over>0?'Cần điều chỉnh ngân sách hoặc số phần':'Giữ quán và món bạn đã chọn'}\n${store.name} · ${store.dishZh}, ${c.quantity} phần. ${recommendationReason(store,request)}\n${noteText}${notes.length?'Đây là ghi chú cần quán xác nhận khi chế biến. ':''}Mở thực đơn để kiểm tra khẩu phần, thành phần và ghi chú trước khi đặt.`;
+      ? `🥢 ${selectedOver>0?'已保留选择，请先确认预算':'已选定这家餐厅'}\n${t(store.name)} · ${t(store.dishZh)}，共 ${c.quantity} 份。${orderSummary}${selectedBudget}\n${noteText}在 Order 中可以核对每项费用，或返回菜单查看菜品规格。`
+      : `🥢 ${selectedOver>0?'Đã giữ lựa chọn, cần xác nhận ngân sách':'Đã chọn quán cho bữa ăn này'}\n${store.name} · ${store.dishZh}, ${c.quantity} phần. ${orderSummary}${selectedBudget}\n${noteText}Xem từng khoản phí trong Order, hoặc quay lại thực đơn để kiểm tra khẩu phần.`;
   }
   function mountChat(layer,route,open,onCarousel) {
     const scroller=element('section','phone-scroll ios-chat rich-chat');
@@ -580,7 +592,7 @@ ${cheapest[1].couponDiscount?'🎟️ '+t(cheapest[1].couponTerms):'本单没有
     scroller.tabIndex=0;scroller.setAttribute('aria-label',t('Cuộc trò chuyện chọn món, cuộn để xem'));
     const requests=[query];
     const reveal=node=>scroller.scrollTo({top:scroller.scrollTop+node.getBoundingClientRect().top-scroller.getBoundingClientRect().top,behavior:reducedMotion()?'instant':'smooth'});
-    let busy=false,candidateStores=[],focusedStore;
+    let busy=false,candidateStores=[],focusedStore,moreStores=true;
     let send,input,composer,nextQuestionRow,latestFollowups=[];
     function followupButton(suggestion,className='reply-followup') {
       const action=button(suggestion.label,className,()=>submitPrompt(suggestion.prompt,{preserveDraft:true,storeId:suggestion.storeId,candidateIds:suggestion.candidateIds}));
@@ -588,22 +600,28 @@ ${cheapest[1].couponDiscount?'🎟️ '+t(cheapest[1].couponTerms):'本单没有
       action.setAttribute('aria-label',suggestion.prompt);
       if(suggestion.storeId)action.dataset.followupStoreId=suggestion.storeId;
       if(suggestion.candidateIds)action.dataset.candidateIds=JSON.stringify(suggestion.candidateIds);
-      action.disabled=busy;
+      action.disabled=busy||(suggestion.key==='other-restaurants'&&!moreStores);
       return action;
     }
     function updateNextQuestion() {
       if(!nextQuestionRow)return;
       nextQuestionRow.replaceChildren();
       nextQuestionRow.hidden=!latestFollowups.length;
-      if(latestFollowups.length)nextQuestionRow.append(element('span','chat-next-label',window.wansoI18n?.chinese?'继续问':'Hỏi tiếp'),followupButton(latestFollowups[0],'chat-next-question'));
+      if(latestFollowups.length) {
+        const primary=latestFollowups.find(item=>item.key!=='other-restaurants')||latestFollowups[0];
+        const refresh=latestFollowups.find(item=>item.key==='other-restaurants');
+        nextQuestionRow.append(element('span','chat-next-label',window.wansoI18n?.chinese?'继续问':'Hỏi tiếp'),followupButton(primary,'chat-next-question'));
+        if(refresh&&refresh!==primary)nextQuestionRow.append(followupButton({...refresh,label:window.wansoI18n?.chinese?'换一组':'Đổi nhóm'},'chat-refresh-question'));
+      }
       requestAnimationFrame(()=>window.wansoControls.resizeTextarea(input));
     }
     function setBusy(value) {
       busy=value;
-      for(const action of layer.querySelectorAll('[data-followup],.reply-context-choice'))action.disabled=value;
+      for(const action of layer.querySelectorAll('[data-followup],.reply-context-choice'))action.disabled=value||(action.dataset.followup==='other-restaurants'&&!moreStores);
       if(send)send.disabled=value||!input.value.trim();
     }
     const shownScenes=new Set(imageLastSeen.keys());
+    const shownStores=new Set();
     scroller.addEventListener('click',event=>{
       const id=event.target.closest('[data-store-id]')?.dataset.storeId;
       if(id)focusedStore=window.wansoCatalog.find(store=>store.id===id)||focusedStore;
@@ -623,13 +641,24 @@ ${cheapest[1].couponDiscount?'🎟️ '+t(cheapest[1].couponTerms):'本单没有
         const changedLimit=requests.length>1&&!reference&&(combined.maxDistance!==previous.maxDistance||combined.maxEta!==previous.maxEta||combined.openNowRequested!==previous.openNowRequested);
         let kind=window.wansoIntent.classify(prompt,{reference:Boolean(reference),multipleReferences:references.stores.length>1,invalidReference:references.invalid,focused:Boolean(focusedStore),candidates:candidateStores.length,foodRequest:current.categories.length>0||Boolean(current.protein),foodChanged:changedFood});
         if(changedFood||changedLimit||conflict||combined.unsupported?.length||combined.unverifiedAllergy?.length||combined.invalidQuantity)kind='discover';
-        let stores,photoLimited=false;
+        let stores;const photosThisRound=new Set();
         if(kind==='discover') {
-          stores=selectedStores({query:joined,surface:'chat',excludedScenes:shownScenes});
-          photoLimited=stores.length<5&&shownScenes.size>0&&matchingStores(joined).candidates.length>stores.length;
-          if(stores.length||!photoLimited)candidateStores=stores;
+          const eligible=matchingStores(joined).candidates.filter(store=>!shownStores.has(store.id));
+          stores=variedStores(eligible,{limit:5,excludedScenes:shownScenes,preserveOrder:true});
+          const selectedIds=new Set(stores.map(store=>store.id));
+          for(const store of eligible) {
+            if(stores.length>=5)break;
+            if(!selectedIds.has(store.id)){stores.push(store);selectedIds.add(store.id);}
+          }
+          const positions=new Map(eligible.map((store,index)=>[store.id,index]));
+          stores.sort((a,b)=>positions.get(a.id)-positions.get(b.id));
+          moreStores=eligible.length>stores.length;
+          if(stores.length)candidateStores=stores;
           focusedStore=undefined;
-          stores.forEach(store=>shownScenes.add(photoScene(store)));
+          stores.forEach(store=>{
+            if(!shownScenes.has(photoScene(store))){photosThisRound.add(store.id);shownScenes.add(photoScene(store));}
+            shownStores.add(store.id);
+          });
         } else {
           if(references.stores.length>1&&['ranking','platforms'].includes(kind))candidateStores=references.stores.filter(store=>foodMatches(store,combined));
           if(reference)focusedStore=reference;
@@ -659,17 +688,13 @@ ${cheapest[1].couponDiscount?'🎟️ '+t(cheapest[1].couponTerms):'本单没有
         if(conflict)text=(window.wansoI18n?.chinese
           ? `你指定的${t(reference.name)}这道菜不符合刚补充的饮食要求，我先保留忌口条件，不直接替你选它。\n\n`
           : `Món tại ${reference.name} không đáp ứng yêu cầu ăn uống vừa bổ sung. Mình giữ điều kiện kiêng và chưa chọn món này cho bạn.\n\n`)+text;
-        if(kind==='discover'&&photoLimited) {
-          const remaining=window.wansoI18n?.chinese
-            ? '🔎 不重复展示已看过的图片\n符合当前条件的新照片不足五组，所以这轮只列出尚未出现的餐厅。你可以继续比较之前的候选，或调整菜品与预算再找。'
-            : '🔎 Không lặp lại ảnh đã xem\nChưa đủ năm nhóm ảnh mới phù hợp yêu cầu, nên lượt này chỉ hiển thị quán chưa xuất hiện. Bạn có thể so lại danh sách trước hoặc điều chỉnh món và ngân sách.';
-          text=stores.length?text+'\n\n'+remaining:remaining;
-        }
+        if(kind==='discover'&&!stores.length&&window.wansoIntent.fresh(prompt)&&!combined.unsupported.length&&!combined.unverifiedAllergy.length&&!combined.invalidQuantity)
+          text=window.wansoI18n?.chinese?'这组条件下的候选已看完\n没有重复推荐已经出现的餐厅。可以回看上面的候选，或明确调整菜品、预算、距离／送达限制后继续查找。':'Đã xem hết quán phù hợp điều kiện này\nMình không lặp lại quán đã hiện. Bạn có thể xem lại các nhóm trên hoặc điều chỉnh món, ngân sách, khoảng cách/thời gian giao để tìm tiếp.';
         content.append(answerContent(text));
         if(stores.length&&kind==='discover') {
           const rail=element('div','ios-carousel rich-chat-rail');rail.tabIndex=0;
           rail.setAttribute('aria-label',t(`${stores.length} quán được gợi ý, vuốt ngang để so sánh`));
-          rail.append(...stores.map(store=>restaurantCard(store,route,open,joined)));
+          rail.append(...stores.map(store=>restaurantCard(store,route,open,joined,photosThisRound.has(store.id))));
           const counter=element('p','rich-carousel-count',`1 / ${stores.length} quán · Vuốt ngang để xem`);
           let scheduled=false;
           rail.addEventListener('scroll',()=>{
@@ -709,6 +734,10 @@ ${cheapest[1].couponDiscount?'🎟️ '+t(cheapest[1].couponTerms):'本单没有
         updateNextQuestion();setBusy(false);
         if(animate)reveal(reply);
         if(send) send.disabled=!input.value.trim();
+        if((animate||!demoConversation)&&kind==='decision'&&stores.length===1&&window.wansoIntent.isConfirmSelection(prompt)) {
+          const order=window.wansoReplyCards.orderChoice({store:stores[0],request:joined});
+          requestAnimationFrame(()=>{if(reply.isConnected)open('catalogOrder',order);});
+        }
       };
       if(animate){setBusy(true);stepPanel(scroller,panel=>{panel.remove();appendAnswer();},{compact:true,request:prompt,onCancel:()=>{setBusy(false);scroller.append(element('p','rich-thread-label','Lượt hỏi này đã tạm dừng. Bạn có thể gửi lại.'));}});reveal(scroller.lastElementChild);}
       else appendAnswer();
