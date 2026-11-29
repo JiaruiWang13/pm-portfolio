@@ -53,28 +53,28 @@ window.wansoPages = (() => {
   }
   const meals = {
     morning: {label:'Buổi sáng',title:'Nạp năng lượng.\nĂn sáng thôi!',picks:'Gợi ý bữa sáng',stories:[
-      ['Trước giờ làm','Một tô nóng để bắt đầu ngày mới','Phở nước thanh nhẹ cùng thịt gà, ưu tiên những quán gần nơi bạn xuất phát.','Gợi ý bữa sáng gần đây: phở gà nước thanh, không rau mùi, tổng tiền gồm giao hàng dưới 80.000đ.','scenario_late.webp'],
-      ['Đang vội','Bữa sáng mang đi, kịp giờ nhé','Bánh mì dễ mang theo. Kiểm tra cả giá món và phí giao để chủ động thời gian.','Muốn ăn sáng mang đi, bánh mì gà hoặc cơm nắm, tổng tiền gồm giao hàng dưới 60.000đ.','scenario_rain.png'],
-      ['Sau buổi tập','Thêm đạm, nhẹ gia vị','Kết hợp gà, trứng và rau; có thể ghi chú để riêng nước sốt.','Sau buổi tập sáng, muốn ăn gà và rau, ít dầu, không cay, ngân sách 90.000đ gồm giao hàng, gợi ý 5 quán.','scenario_gym.webp'],
-      ['Sáng cuối tuần','Ăn chậm lại, cùng bạn bè','Chọn đủ phần cho hai người, rồi cân nhắc món nóng và đồ uống riêng.','Ăn sáng cho 2 người: một phần phở và một bánh mì, tổng ngân sách 150.000đ gồm giao hàng.','scenario_date.webp']
+      ['Trước giờ làm','Một tô nóng để bắt đầu ngày mới','Phở nước thanh nhẹ cùng thịt gà, ưu tiên những quán gần nơi bạn xuất phát.','Gợi ý bữa sáng gần đây: phở gà nước thanh, không rau mùi, tổng tiền gồm giao hàng dưới 80.000đ.','explore/morning-pho.webp'],
+      ['Đang vội','Bữa sáng mang đi, kịp giờ nhé','Bánh mì dễ mang theo. Kiểm tra cả giá món và phí giao để chủ động thời gian.','Muốn ăn sáng mang đi, bánh mì gà hoặc cơm nắm, tổng tiền gồm giao hàng dưới 60.000đ.','explore/morning-takeaway.webp','center 15%'],
+      ['Sau buổi tập','Thêm đạm, nhẹ gia vị','Kết hợp gà, trứng và rau; có thể ghi chú để riêng nước sốt.','Sau buổi tập sáng, muốn ăn gà và rau, ít dầu, không cay, ngân sách 90.000đ gồm giao hàng, gợi ý 5 quán.','explore/morning-protein.webp'],
+      ['Sáng cuối tuần','Ăn chậm lại, cùng bạn bè','Chọn đủ phần cho hai người, rồi cân nhắc món nóng và đồ uống riêng.','Ăn sáng cho 2 người: một phần phở và một bánh mì, tổng ngân sách 150.000đ gồm giao hàng.','explore/morning-together.webp']
     ]},
     noon: {label:'Bữa trưa',title:'Đến giờ trưa rồi.\nHôm nay ăn gì?',picks:'Gợi ý bữa trưa',stories:[
-      ['Trưa ngày làm việc','Ăn ngon rồi làm tiếp','Một phần cơm, gà và rau; so sánh khoảng cách và tổng tiền trước khi chọn.','Bữa trưa muốn ăn cơm gà có rau, ít dầu, ngân sách 80.000đ gồm giao hàng.','scenario_popular.png'],
-      ['Ăn nhẹ buổi trưa','Vừa đủ no, vẫn nhẹ bụng','Ưu tiên món nước, hấp hoặc sốt để riêng; kiểm tra đúng thành phần món ăn.','Bữa trưa muốn ăn phở hoặc salad thanh nhẹ, không cay, không rau mùi, ngân sách 80.000đ gồm giao hàng.','scenario_healthy.png'],
-      ['Đặt cùng đồng nghiệp','Chọn bữa trưa cho cả hai','Thống nhất ngân sách và số phần, rồi kiểm tra món kiêng của từng người.','Bữa trưa cho 2 người, một người không ăn cay, một người muốn ăn gà, ngân sách 160.000đ gồm giao hàng.','scenario_date.webp'],
-      ['Ưu tiên ngân sách','Dưới 60.000đ vẫn ăn ngon','Tính giá món, giao hàng và điều kiện giảm giá trên cùng một đơn.','Bữa trưa cơm hoặc bánh mì, dưới 60.000đ gồm giao hàng, so sánh cả hai nền tảng.','scenario_value.png']
+      ['Trưa ngày làm việc','Ăn ngon rồi làm tiếp','Một phần cơm, gà và rau; so sánh khoảng cách và tổng tiền trước khi chọn.','Bữa trưa muốn ăn cơm gà có rau, ít dầu, ngân sách 80.000đ gồm giao hàng.','explore/lunch-chicken-rice.webp'],
+      ['Ăn nhẹ buổi trưa','Vừa đủ no, vẫn nhẹ bụng','Ưu tiên món nước, hấp hoặc sốt để riêng; kiểm tra đúng thành phần món ăn.','Bữa trưa muốn ăn phở hoặc salad thanh nhẹ, không cay, không rau mùi, ngân sách 80.000đ gồm giao hàng.','explore/lunch-salad.webp'],
+      ['Đặt cùng đồng nghiệp','Chọn bữa trưa cho cả hai','Thống nhất ngân sách và số phần, rồi kiểm tra món kiêng của từng người.','Bữa trưa cho 2 người, một người không ăn cay, một người muốn ăn gà, ngân sách 160.000đ gồm giao hàng.','explore/lunch-together.webp'],
+      ['Ưu tiên ngân sách','Dưới 60.000đ vẫn ăn ngon','Tính giá món, giao hàng và điều kiện giảm giá trên cùng một đơn.','Bữa trưa cơm hoặc bánh mì, dưới 60.000đ gồm giao hàng, so sánh cả hai nền tảng.','explore/lunch-budget.webp']
     ]},
     afternoon: {label:'Buổi chiều',title:'Nghỉ một chút nhé.\nTrà hay cà phê?',picks:'Chọn cho buổi chiều',stories:[
-      ['Giờ cà phê','Nạp chút tỉnh táo cho buổi chiều','Chọn rõ cỡ ly và độ ngọt, rồi thêm một món ăn nhẹ vừa đủ.','Muốn uống cà phê và ăn nhẹ, ít đường, ngân sách 70.000đ gồm giao hàng.','scenario_date.webp'],
-      ['Trước giờ tăng ca','Ăn lót dạ, làm việc tiếp','Bánh mì hoặc cuốn nhỏ gọn hơn một phần ăn lớn nhiều dầu.','Đói buổi chiều, muốn bánh mì gà hoặc cuốn, ít dầu, không cay, ngân sách 60.000đ gồm giao hàng.','scenario_late.webp'],
-      ['Trước buổi tập','Ăn nhẹ, thêm năng lượng','Chọn rau và lượng tinh bột vừa đủ theo lịch tập của bạn.','Trước buổi tập tối muốn một phần nhỏ có rau và gà, ngân sách 80.000đ gồm giao hàng.','scenario_gym.webp'],
-      ['Trà chiều cùng nhau','Một buổi chiều cho hai người','Xác nhận số đồ uống và món ăn, rồi so sánh tổng tiền cùng một tổ hợp.','Trà chiều cho 2 người, đồ uống và món ăn nhẹ ít đường, ngân sách 120.000đ gồm giao hàng.','scenario_explore.png']
+      ['Giờ cà phê','Nạp chút tỉnh táo cho buổi chiều','Chọn rõ cỡ ly và độ ngọt, rồi thêm một món ăn nhẹ vừa đủ.','Muốn uống cà phê và ăn nhẹ, ít đường, ngân sách 70.000đ gồm giao hàng.','explore/afternoon-coffee.webp'],
+      ['Trước giờ tăng ca','Ăn lót dạ, làm việc tiếp','Bánh mì hoặc cuốn nhỏ gọn hơn một phần ăn lớn nhiều dầu.','Đói buổi chiều, muốn bánh mì gà hoặc cuốn, ít dầu, không cay, ngân sách 60.000đ gồm giao hàng.','explore/afternoon-banh-mi.webp'],
+      ['Trước buổi tập','Ăn nhẹ, thêm năng lượng','Chọn rau và lượng tinh bột vừa đủ theo lịch tập của bạn.','Trước buổi tập tối muốn một phần nhỏ có rau và gà, ngân sách 80.000đ gồm giao hàng.','explore/afternoon-light-meal.webp'],
+      ['Trà chiều cùng nhau','Một buổi chiều cho hai người','Xác nhận số đồ uống và món ăn, rồi so sánh tổng tiền cùng một tổ hợp.','Trà chiều cho 2 người, đồ uống và món ăn nhẹ ít đường, ngân sách 120.000đ gồm giao hàng.','explore/afternoon-together.webp']
     ]},
     night: {label:'Tối nay',title:'Tối nay\nbạn muốn ăn gì?',picks:'Gợi ý tối nay',stories:[
-      ['Ăn sau giờ làm','Một tô nóng sau ngày dài','Chọn phở gà đùi hoặc ức gà, thêm rau thơm theo khẩu vị.','Sau giờ làm muốn phở gà nước nóng, không cay, không rau mùi, ngân sách 80.000đ gồm giao hàng.','scenario_late.webp'],
-      ['Bữa tối cho hai','Cùng nhau chọn một bữa ngon','Ưu tiên khẩu vị của cả hai, tính món chính và món kèm theo cùng số phần.','Bữa tối cho 2 người, món Việt có gà và rau, ngân sách 180.000đ gồm giao hàng.','scenario_date.webp'],
-      ['Bữa ăn sau tập','Nhẹ gia vị, đủ hài lòng','Kết hợp gà và rau, chọn cách chế biến ít dầu, để riêng sốt nếu cần.','Bữa tối sau tập có gà, rau và ít tinh bột, ít dầu, không cay, ngân sách 90.000đ gồm giao hàng.','scenario_gym.webp'],
-      ['Đổi vị một chút','Thử một quán khác tối nay','Giữ ngân sách và món kiêng của bạn, khám phá thêm cách nấu mới.','Tối nay muốn đổi quán, gợi ý 5 quán khác nhau, ngân sách 90.000đ gồm giao hàng, không rau mùi.','scenario_explore.png']
+      ['Ăn sau giờ làm','Một tô nóng sau ngày dài','Chọn phở gà đùi hoặc ức gà, thêm rau thơm theo khẩu vị.','Sau giờ làm muốn phở gà nước nóng, không cay, không rau mùi, ngân sách 80.000đ gồm giao hàng.','explore/evening-pho.webp'],
+      ['Bữa tối cho hai','Cùng nhau chọn một bữa ngon','Ưu tiên khẩu vị của cả hai, tính món chính và món kèm theo cùng số phần.','Bữa tối cho 2 người, món Việt có gà và rau, ngân sách 180.000đ gồm giao hàng.','explore/evening-sharing.webp'],
+      ['Bữa ăn sau tập','Nhẹ gia vị, đủ hài lòng','Kết hợp gà và rau, chọn cách chế biến ít dầu, để riêng sốt nếu cần.','Bữa tối sau tập có gà, rau và ít tinh bột, ít dầu, không cay, ngân sách 90.000đ gồm giao hàng.','explore/evening-chicken-vegetables.webp'],
+      ['Đổi vị một chút','Thử một quán khác tối nay','Giữ ngân sách và món kiêng của bạn, khám phá thêm cách nấu mới.','Tối nay muốn đổi quán, gợi ý 5 quán khác nhau, ngân sách 90.000đ gồm giao hàng, không rau mùi.','explore/evening-new-flavor.webp']
     ]}
   };
   function chooseScenario(prompt, state, route) {
@@ -158,7 +158,7 @@ window.wansoPages = (() => {
     const picks=el('div','ios-carousel ios-explore-picks');
     picks.tabIndex=0;picks.setAttribute('aria-label',t('Vuốt ngang để xem 5 quán tuyển chọn'));
     function paintMealPicks(bucket) {
-      const query={morning:'Bữa sáng dưới 80.000đ',noon:'Cơm gà dưới 80.000đ',afternoon:'Cà phê hoặc trà chiều dưới 80.000đ',night:'Món nước nóng dưới 80.000đ'}[bucket];
+      const query={morning:'Phở gà hoặc bánh mì dưới 80.000đ',noon:'Cơm gà dưới 80.000đ',afternoon:'Cà phê hoặc trà chiều dưới 80.000đ',night:'Phở gà nước nóng dưới 80.000đ'}[bucket];
       picks.replaceChildren();
       for(const store of window.wansoNative.selectedStores({limit:5,query,surface:'explore:'+bucket})){
       const card=btn('',()=>open('catalogStore',store.id),'ios-explore-store','Xem '+store.name);
@@ -179,9 +179,11 @@ window.wansoPages = (() => {
       picksHeading.querySelector('h2').textContent=t(meal.picks);
       const scrollTop=root.scrollTop;
       paintMealPicks(bucket);stories.replaceChildren();
-      for(const [tag,headline,description,prompt,image] of meal.stories){
+      for(const [tag,headline,description,prompt,image,focus] of meal.stories){
         const story=btn('',()=>chooseScenario(prompt,state,route),'ios-scenario',headline);story.dataset.scenario=tag;
-        story.append(photo(asset(image)),el('span','ios-scenario-tag',tag));
+        const scenePhoto=photo(asset(image));
+        if(focus)scenePhoto.style.objectPosition=focus;
+        story.append(scenePhoto,el('span','ios-scenario-tag',tag));
         const copy=el('div','ios-scenario-copy');copy.append(el('strong','',headline),el('span','',description),el('b','','Gợi ý cho tôi →'));
         story.append(copy);stories.append(story);
       }

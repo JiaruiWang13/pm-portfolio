@@ -537,7 +537,7 @@ window.wansoI18n = (() => {
   "Đói buổi chiều, muốn bánh mì gà hoặc cuốn, ít dầu, không cay, ngân sách 60.000đ gồm giao hàng.": "下午饿了，想吃鸡肉面包或米卷，少油不辣，预算六万越南盾含配送。",
   "Trước buổi tập": "运动前",
   "Ăn nhẹ, thêm năng lượng": "轻一点，补一点能量",
-  "Chọn rau và lượng tinh bột vừa đủ theo lịch tập của bạn.": "水果、蔬菜和适量主食组合，按你的运动安排决定分量。",
+  "Chọn rau và lượng tinh bột vừa đủ theo lịch tập của bạn.": "蔬菜和适量主食搭配，按你的运动安排决定分量。",
   "Trước buổi tập tối muốn một phần nhỏ có rau và gà, ngân sách 80.000đ gồm giao hàng.": "傍晚运动前想吃一份小份轻食，有蔬菜和鸡肉，含配送预算八万越南盾。",
   "Trà chiều cùng nhau": "分享下午茶",
   "Một buổi chiều cho hai người": "两个人的下午茶",

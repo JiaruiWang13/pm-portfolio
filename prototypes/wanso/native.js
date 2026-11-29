@@ -328,7 +328,13 @@ window.wansoNative = (() => {
   }
   function selectedStores({limit=5,query:request=query,surface='search',preferredIds=[],excludedScenes=[]}={}) {
     const {candidates}=matchingStores(request);
-    return variedStores(candidates,{limit,key:surface+':'+request+':'+limit,excludedScenes,preferredIds,preserveOrder:true});
+    // Keep Explore's food/price rules, but avoid photographs already shown on another surface when possible.
+    let eligible=candidates;
+    if(surface.startsWith('explore:')) {
+      const photos=candidates.filter(store=>store.imageKind==='photo');
+      eligible=[...photos.filter(store=>!imageLastSeen.has(photoScene(store))),...photos.filter(store=>imageLastSeen.has(photoScene(store)))];
+    }
+    return variedStores(eligible,{limit,key:surface+':'+request+':'+limit,excludedScenes,preferredIds,preserveOrder:true});
   }
 
   function picture(store,className='') {
